@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOX QUEST: Битва за Золотой Ключ — 2 на 2 (Roblox Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Rubik', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            rblxBlue: '#00A2FF',
+            rblxBlueDark: '#0074BD',
+            rblxRed: '#E2231A',
+            rblxRedDark: '#A61710',
+            rblxGreen: '#00B06F',
+            rblxGreenDark: '#008252',
+            rblxGold: '#F5C518',
+            rblxGoldDark: '#C49900',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* =========================================================================
+     * ROBLOX BASEPLATE STUD TEXTURE & CHUNKY 3D UI STYLES
+     * ========================================================================= */
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .roblox-baseplate {
+      min-height: 100vh;
+      background-color: #131c31;
+      background-image:
+        radial-gradient(circle at 16px 16px, rgba(255, 255, 255, 0.065) 5.5px, transparent 6px),
+        radial-gradient(circle at 16px 17.5px, rgba(0, 0, 0, 0.35) 6px, transparent 6.8px),
+        radial-gradient(circle at 12% 10%, rgba(0, 162, 255, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(226, 35, 26, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(0, 176, 111, 0.12) 0%, transparent 50%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%, 100% 100%;
+    }
+
+    .rblx-card {
+      background: linear-gradient(180deg, #1e293b 0%, #151e2e 100%);
+      border: 2px solid #334155;
+      box-shadow:
+        0 8px 0 rgba(7, 11, 20, 0.65),
+        inset 0 2px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .rblx-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .rblx-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .rblx-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .zone-card {
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .zone-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .blue-turn-glow {
+      box-shadow: 0 0 0 3px #00A2FF, 0 0 24px rgba(0, 162, 255, 0.55);
+    }
+    .red-turn-glow {
+      box-shadow: 0 0 0 3px #E2231A, 0 0 24px rgba(226, 35, 26, 0.55);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.65), 0 8px 0 rgba(120, 80, 0, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 197, 24, 0), 0 8px 0 rgba(120, 80, 0, 0.7); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-pop { animation: popIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: shakeHard 0.36s ease-in-out; }
+    .animate-gold-pulse { animation: goldPulse 2s ease-in-out infinite; }
+    .animate-float { animation: floatSlow 2.6s ease-in-out infinite; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rblxBlue/30 selection:text-white">
+
+  <!-- Confetti Celebration Canvas -->
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <div class="roblox-baseplate pb-14">
+    <!-- Persistent Top Roblox HUD -->
+    <header id="top-hud" class="sticky top-0 z-40 bg-slate-950/92 backdrop-blur-md border-b-4 border-slate-800 shadow-xl">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+        <div id="hud-content"></div>
+      </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+      <div id="app-root"></div>
+    </main>
+  </div>
+
+  <!-- Zone Result Modal (Success OR Failure) -->
+  <div id="zone-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div id="zone-modal-card" class="animate-pop relative w-full max-w-lg rounded-3xl rblx-card border-4 border-rblxGold p-6 sm:p-8 text-center">
+      <div id="modal-badge" class="inline-block px-4 py-1.5 rounded-xl bg-rblxGreen text-white font-display font-black text-sm sm:text-base uppercase tracking-wider border-b-4 border-rblxGreenDark mb-4">
+        ЛОКАЦИЯ ЗАХВАЧЕНА!
+      </div>
+
+      <div id="modal-icon" class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-slate-900 border-2 border-rblxGold/60 flex items-center justify-center shadow-inner"></div>
+
+      <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-black text-white leading-tight mb-2"></h3>
+      <p id="modal-clue" class="text-sm sm:text-base font-bold text-slate-200 leading-snug mb-4"></p>
+
+      <!-- Reward or Failure Details Box -->
+      <div id="modal-reward-box" class="rounded-2xl bg-slate-900/90 border-2 border-slate-700 p-3.5 mb-5 flex flex-wrap items-center justify-center gap-3"></div>
+
+      <p id="modal-next-turn" class="font-mono text-xs sm:text-sm font-bold text-amber-300 mb-5"></p>
+
+      <div class="flex flex-col gap-2.5">
+        <button
+          id="modal-primary-btn"
+          type="button"
+          class="rblx-btn w-full py-3.5 px-6 rounded-2xl bg-rblxGreen hover:bg-emerald-500 text-white font-display font-black text-lg border-b-4 border-rblxGreenDark shadow-lg cursor-pointer"
+        >
+          🗺️ На карту миров →
+        </button>
+        <button
+          id="modal-secondary-btn"
+          type="button"
+          class="hidden rblx-btn w-full py-2.5 px-5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm border-b-4 border-slate-900 cursor-pointer"
+        >
+          Посмотреть подсказки к ошибкам
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * 1. SOUND ENGINE (Web Audio API — Zero external audio URLs)
+     * ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (muted) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = 'triangle', volume = 0.1, delay = 0) {
+        const audioCtx = ensureCtx();
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      return {
+        isMuted: () => muted,
+        toggleMute: () => {
+          muted = !muted;
+          if (!muted) playTone(520, 0.06, 'triangle', 0.1);
+          return muted;
+        },
+        tap: () => playTone(420, 0.045, 'triangle', 0.09),
+        switchTurn: () => {
+          playTone(440, 0.07, 'triangle', 0.1, 0);
+          playTone(587.33, 0.09, 'triangle', 0.1, 0.06);
+        },
+        coin: () => {
+          playTone(987.77, 0.08, 'sine', 0.13, 0);
+          playTone(1318.51, 0.22, 'sine', 0.14, 0.07);
+        },
+        wrong: () => {
+          playTone(195, 0.13, 'sawtooth', 0.07, 0);
+          playTone(150, 0.22, 'sawtooth', 0.07, 0.11);
+        },
+        failCapture: () => {
+          playTone(260, 0.12, 'sawtooth', 0.08, 0);
+          playTone(200, 0.14, 'sawtooth', 0.08, 0.12);
+          playTone(140, 0.26, 'sawtooth', 0.08, 0.26);
+        },
+        lockRattle: () => {
+          playTone(160, 0.05, 'square', 0.07, 0);
+          playTone(130, 0.05, 'square', 0.07, 0.07);
+          playTone(145, 0.07, 'square', 0.06, 0.14);
+        },
+        tick: (urgent = false) => {
+          playTone(urgent ? 880 : 620, 0.06, 'square', urgent ? 0.09 : 0.05, 0);
+        },
+        timeUp: () => {
+          playTone(300, 0.14, 'sawtooth', 0.09, 0);
+          playTone(220, 0.14, 'sawtooth', 0.09, 0.14);
+          playTone(155, 0.28, 'sawtooth', 0.09, 0.28);
+        },
+        zoneWin: () => {
+          playTone(523.25, 0.1, 'triangle', 0.14, 0);
+          playTone(659.25, 0.1, 'triangle', 0.14, 0.09);
+          playTone(783.99, 0.12, 'triangle', 0.14, 0.18);
+          playTone(1046.5, 0.28, 'triangle', 0.16, 0.28);
+        },
+        bossUnlock: () => {
+          const notes = [440, 554.37, 659.25, 880, 1108.73];
+          notes.forEach((f, i) => playTone(f, i === 4 ? 0.36 : 0.11, 'triangle', 0.14, i * 0.09));
+        },
+        victory: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51];
+          notes.forEach((f, i) => playTone(f, i === 6 ? 0.55 : 0.13, 'triangle', 0.15, i * 0.11));
+        }
+      };
+    })();
+
+    /* =========================================================================
+     * 2. ROBLOX-STYLE BLOCKY R6 SVG AVATARS (6 SKINS)
+     * ========================================================================= */
+    const SKINS = [
+      { id: 'builder', role: 'Строитель', accent: '#f59e0b' },
+      { id: 'explorer', role: 'Исследователь', accent: '#10b981' },
+      { id: 'gamer', role: 'Геймер', accent: '#06b6d4' },
+      { id: 'ninja', role: 'Ниндзя', accent: '#8b5cf6' },
+      { id: 'wizard', role: 'Волшебник', accent: '#ec4899' },
+      { id: 'captain', role: 'Капитан', accent: '#3b82f6' }
+    ];
+
+    function getRobloxAvatarSVG(skinId, teamColor = '#00A2FF') {
+      const shirt = teamColor;
+      const shirtDark = teamColor === '#00A2FF' ? '#0074BD' : '#A61710';
+
+      let accessory = '';
+      let face = `
+        <rect x="31" y="34" width="5" height="6" rx="2" fill="#0f172a"/>
+        <rect x="44" y="34" width="5" height="6" rx="2" fill="#0f172a"/>
+        <path d="M33 44 Q40 49 47 44" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+      `;
+
+      if (skinId === 'builder') {
+        accessory = `
+          <rect x="20" y="14" width="40" height="12" rx="4" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <rect x="16" y="23" width="48" height="5" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+          <rect x="36" y="12" width="8" height="11" rx="2" fill="#fde047"/>
+        `;
+      } else if (skinId === 'explorer') {
+        accessory = `
+          <rect x="15" y="21" width="50" height="5" rx="2.5" fill="#92400e" stroke="#451a03" stroke-width="1.5"/>
+          <rect x="23" y="12" width="34" height="11" rx="3" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+          <rect x="23" y="19" width="34" height="3" fill="#10b981"/>
+        `;
+      } else if (skinId === 'gamer') {
+        accessory = `
+          <path d="M20 34 C20 12 60 12 60 34" fill="none" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="15" y="28" width="7" height="14" rx="3" fill="#0891b2" stroke="#ecfeff" stroke-width="1.5"/>
+          <rect x="58" y="28" width="7" height="14" rx="3" fill="#0891b2" stroke="#ecfeff" stroke-width="1.5"/>
+          <rect x="26" y="32" width="12" height="8" rx="2" fill="#0f172a" stroke="#22d3ee" stroke-width="1.8"/>
+          <rect x="42" y="32" width="12" height="8" rx="2" fill="#0f172a" stroke="#22d3ee" stroke-width="1.8"/>
+          <line x1="38" y1="36" x2="42" y2="36" stroke="#22d3ee" stroke-width="1.8"/>
+        `;
+        face = `<path d="M34 45 Q40 49 46 45" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>`;
+      } else if (skinId === 'ninja') {
+        accessory = `
+          <rect x="21" y="20" width="38" height="10" rx="2" fill="#1e1b4b"/>
+          <rect x="21" y="39" width="38" height="13" rx="2" fill="#1e1b4b"/>
+          <rect x="21" y="24" width="38" height="4" fill="#a855f7"/>
+          <polygon points="59,25 69,21 67,29" fill="#a855f7"/>
+        `;
+        face = `
+          <rect x="30" y="33" width="6" height="4" rx="1" fill="#0f172a"/>
+          <rect x="44" y="33" width="6" height="4" rx="1" fill="#0f172a"/>
+        `;
+      } else if (skinId === 'wizard') {
+        accessory = `
+          <polygon points="40,4 22,24 58,24" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
+          <rect x="15" y="22" width="50" height="5" rx="2.5" fill="#7e22ce" stroke="#581c87" stroke-width="1.5"/>
+          <polygon points="40,12 41.5,15.5 45,16 42.3,18.2 43,21.5 40,19.8 37,21.5 37.7,18.2 35,16 38.5,15.5" fill="#fde047"/>
+        `;
+      } else if (skinId === 'captain') {
+        accessory = `
+          <rect x="21" y="13" width="38" height="11" rx="3" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+          <rect x="20" y="22" width="40" height="4" rx="1.5" fill="#0f172a"/>
+          <circle cx="40" cy="18" r="3.2" fill="#facc15"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="76" height="76" rx="16" fill="#0f172a" stroke="${teamColor}" stroke-width="3"/>
+          <rect x="13" y="54" width="12" height="20" rx="3" fill="${shirtDark}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="55" y="54" width="12" height="20" rx="3" fill="${shirtDark}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="24" y="52" width="32" height="24" rx="4" fill="${shirt}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="34" y="58" width="12" height="10" rx="2" fill="rgba(255,255,255,0.22)"/>
+          <rect x="22" y="24" width="36" height="28" rx="7" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          ${face}
+          ${accessory}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+     * 3. INLINE SVG ICONS & WORLD ILLUSTRATIONS
+     * ========================================================================= */
+    const ICONS = {
+      coin: `<svg class="w-5 h-5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#F5C518" stroke="#92400e" stroke-width="2"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.5" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/></svg>`,
+      goldenKey: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="20" width="22" height="22" rx="5" fill="#F5C518" stroke="#92400e" stroke-width="3.5"/><rect x="15" y="27" width="8" height="8" rx="1.5" fill="#0f172a"/><rect x="30" y="27" width="26" height="8" rx="2" fill="#F5C518" stroke="#92400e" stroke-width="3"/><rect x="42" y="35" width="6" height="10" rx="1" fill="#F5C518" stroke="#92400e" stroke-width="2.5"/><rect x="50" y="35" width="6" height="7" rx="1" fill="#F5C518" stroke="#92400e" stroke-width="2.5"/></svg>`,
+      padlock: `<svg class="w-10 h-10 text-rblxGold drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="#1e293b"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg>`,
+      flagBlue: `<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="#00A2FF" stroke="#ffffff" stroke-width="1.8"><path d="M4 22V3h14l-3 5 3 5H4"/></svg>`,
+      flagRed: `<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="#E2231A" stroke="#ffffff" stroke-width="1.8"><path d="M4 22V3h14l-3 5 3 5H4"/></svg>`,
+      failX: `<svg class="w-12 h-12 text-rblxRed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="#450a0a"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+      volOn: `<svg class="w-4 h-4 text-rblxGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volOff: `<svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      spotBridge: `<svg viewBox="0 0 140 84" class="w-full h-24" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="84" rx="10" fill="#0c4a6e"/><rect x="0" y="58" width="140" height="26" fill="#0284c7"/><rect x="10" y="34" width="120" height="12" rx="2" fill="#E2231A" stroke="#7f1d1d" stroke-width="2"/><rect x="22" y="46" width="14" height="32" fill="#b91c1c"/><rect x="104" y="46" width="14" height="32" fill="#b91c1c"/><rect x="18" y="24" width="104" height="10" fill="none" stroke="#f87171" stroke-width="2.5"/></svg>`,
+      spotChest: `<svg viewBox="0 0 140 84" class="w-full h-24" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="84" rx="10" fill="#1e293b"/><rect x="34" y="24" width="72" height="44" rx="5" fill="#00A2FF" stroke="#0369a1" stroke-width="3"/><rect x="34" y="38" width="72" height="6" fill="#0f172a"/><rect x="62" y="34" width="16" height="14" rx="2" fill="#F5C518" stroke="#92400e" stroke-width="2"/></svg>`,
+      spotClock: `<svg viewBox="0 0 140 84" class="w-full h-24" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="84" rx="10" fill="#1c1917"/><circle cx="70" cy="42" r="28" fill="#fef3c7" stroke="#F5C518" stroke-width="6"/><circle cx="70" cy="42" r="3" fill="#0f172a"/><line x1="70" y1="42" x2="70" y2="23" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/><line x1="70" y1="42" x2="84" y2="49" stroke="#E2231A" stroke-width="3" stroke-linecap="round"/><path d="M104 18 L112 12 M108 30 L118 28 M104 42 L114 46" stroke="#F5C518" stroke-width="3" stroke-linecap="round"/></svg>`,
+      spotTower: `<svg viewBox="0 0 140 84" class="w-full h-24" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="84" rx="10" fill="#064e3b"/><rect x="46" y="18" width="48" height="60" rx="3" fill="#00B06F" stroke="#065f46" stroke-width="3"/><rect x="40" y="12" width="14" height="10" fill="#00B06F" stroke="#065f46" stroke-width="2"/><rect x="63" y="12" width="14" height="10" fill="#00B06F" stroke="#065f46" stroke-width="2"/><rect x="86" y="12" width="14" height="10" fill="#00B06F" stroke="#065f46" stroke-width="2"/><rect x="62" y="48" width="16" height="30" rx="2" fill="#0f172a"/></svg>`
+    };
+
+    const ZONE_SVGS = {
+      1: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#0ea5e9"/><rect x="0" y="54" width="140" height="26" fill="#0284c7"/><rect x="20" y="42" width="100" height="18" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="2"/><rect x="48" y="34" width="44" height="10" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="2"/><circle cx="70" cy="39" r="3" fill="#F5C518"/><rect x="96" y="22" width="8" height="22" fill="#92400e"/><rect x="88" y="12" width="24" height="14" rx="3" fill="#16a34a"/></svg>`,
+      2: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#065f46"/><rect x="0" y="54" width="140" height="26" fill="#10b981"/><rect x="24" y="34" width="32" height="24" rx="5" fill="#f97316" stroke="#9a3412" stroke-width="2"/><rect x="26" y="26" width="8" height="10" rx="2" fill="#f97316"/><rect x="46" y="26" width="8" height="10" rx="2" fill="#f97316"/><circle cx="34" cy="44" r="2.2" fill="#0f172a"/><circle cx="46" cy="44" r="2.2" fill="#0f172a"/><rect x="82" y="30" width="34" height="28" rx="6" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><polygon points="116,40 126,44 116,48" fill="#F5C518"/><circle cx="96" cy="41" r="2.5" fill="#0f172a"/></svg>`,
+      3: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#312e81"/><rect x="24" y="26" width="92" height="48" fill="#6366f1" stroke="#c7d2fe" stroke-width="2"/><rect x="20" y="16" width="16" height="14" fill="#818cf8"/><rect x="62" y="12" width="16" height="18" fill="#818cf8"/><rect x="104" y="16" width="16" height="14" fill="#818cf8"/><rect x="58" y="46" width="24" height="28" rx="10" fill="#1e1b4b"/><circle cx="42" cy="42" r="5" fill="#fde047"/><circle cx="98" cy="42" r="5" fill="#fde047"/></svg>`,
+      4: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#7c2d12"/><rect x="18" y="16" width="104" height="54" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><polygon points="70,22 44,62 96,62" fill="#facc15" stroke="#d97706" stroke-width="2.5"/><circle cx="64" cy="48" r="5" fill="#E2231A"/><circle cx="78" cy="52" r="5" fill="#E2231A"/><circle cx="71" cy="36" r="4.5" fill="#E2231A"/></svg>`,
+      5: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#1e1b4b"/><rect x="14" y="48" width="30" height="20" rx="4" fill="#E2231A" stroke="#fff" stroke-width="1.5"/><rect x="54" y="34" width="32" height="34" rx="4" fill="#00A2FF" stroke="#fff" stroke-width="1.5"/><rect x="96" y="42" width="30" height="26" rx="4" fill="#F5C518" stroke="#fff" stroke-width="1.5"/><circle cx="70" cy="24" r="7" fill="#00B06F" stroke="#fff" stroke-width="1.5"/></svg>`,
+      6: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#1e3a8a"/><polygon points="70,10 22,38 118,38" fill="#E2231A" stroke="#7f1d1d" stroke-width="2.5"/><rect x="30" y="38" width="80" height="36" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/><rect x="60" y="50" width="20" height="24" rx="2" fill="#00A2FF"/><rect x="38" y="46" width="14" height="14" rx="2" fill="#fde047" stroke="#94a3b8" stroke-width="2"/><rect x="88" y="46" width="14" height="14" rx="2" fill="#fde047" stroke="#94a3b8" stroke-width="2"/></svg>`,
+      7: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#0f172a"/><rect x="16" y="26" width="26" height="54" fill="#334155"/><rect x="48" y="14" width="44" height="66" fill="#1e293b" stroke="#00A2FF" stroke-width="2"/><rect x="98" y="32" width="26" height="48" fill="#334155"/><circle cx="70" cy="36" r="14" fill="#f8fafc" stroke="#00A2FF" stroke-width="3"/><line x1="70" y1="36" x2="70" y2="27" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><line x1="70" y1="36" x2="78" y2="39" stroke="#E2231A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      8: `<svg viewBox="0 0 140 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="80" fill="#1c1917"/><rect x="44" y="14" width="52" height="62" rx="4" fill="#78350f" stroke="#F5C518" stroke-width="3"/><circle cx="70" cy="40" r="18" fill="#0f172a" stroke="#F5C518" stroke-width="3.5"/><line x1="70" y1="40" x2="70" y2="28" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/><line x1="70" y1="40" x2="80" y2="44" stroke="#E2231A" stroke-width="2.5" stroke-linecap="round"/><polygon points="70,4 74,12 66,12" fill="#F5C518"/></svg>`
+    };
+
+    /* =========================================================================
+     * 4. 8 WORLDS CURRICULUM (Spotlight 2–3 & Family and Friends 1–2)
+     *    Hints guide the grammar rule WITHOUT directly revealing the exact answer
+     * ========================================================================= */
+    const ZONES = {
+      1: {
+        id: 1,
+        nameRu: 'База Приветствий',
+        nameEn: 'Greeting Base',
+        book: 'Spotlight 2 / FF1',
+        bookColor: 'bg-sky-500 text-white',
+        topic: 'Глагол to be (am / is / are)',
+        clueText: 'Улика №1: На Базе Приветствий найден первый золотой блок-подсказка!',
+        cheatSheet: 'I → am | He, She, It (1 человек или предмет) → is | You, We, They (много) → are.',
+        questions: [
+          { id: 'z1_1', before: 'I', after: 'ready for the Roblox quest!', options: ['am', 'is', 'are'], answer: 'am', hint: 'Вспомни особую форму глагола to be, которая используется только с местоимением I.' },
+          { id: 'z1_2', before: 'My sister', after: 'happy today.', options: ['am', 'is', 'are'], answer: 'is', hint: 'My sister можно заменить на местоимение she (единственное число).' },
+          { id: 'z1_3', before: 'Mummy and Daddy', after: 'in the garden.', options: ['am', 'is', 'are'], answer: 'are', hint: 'Здесь два человека (они — they). Выбери форму для множественного числа.' },
+          { id: 'z1_4', before: 'What colour', after: 'the Golden Key? It is yellow!', options: ['am', 'is', 'are'], answer: 'is', hint: 'The Golden Key — один предмет (it). Какая форма to be нужна для единственного числа?' },
+          { id: 'z1_5', before: 'We', after: 'a great team!', options: ['am', 'is', 'are'], answer: 'are', hint: 'Местоимение we (мы) обозначает множественное число.' }
+        ]
+      },
+      2: {
+        id: 2,
+        nameRu: 'Парк Животных',
+        nameEn: 'Animal Park',
+        book: 'Spotlight 2 / FF1',
+        bookColor: 'bg-emerald-500 text-white',
+        topic: 'Животные, глаголы действия и can / can\'t',
+        clueText: 'Улика №2: Попугай в парке подсказал — Золотой Ключ спрятан очень высоко!',
+        cheatSheet: 'can — умеет / может | can\'t — не умеет / не может. После can / can\'t глагол всегда стоит в начальной форме (без -s и без -ing).',
+        questions: [
+          { id: 'z2_1', before: 'A parrot', after: 'fly and talk!', options: ['can', "can't"], answer: 'can', hint: 'Подумай по смыслу: умеет ли попугай летать?' },
+          { id: 'z2_2', before: 'A fish', after: 'run or climb a tree.', options: ['can', "can't"], answer: "can't", hint: 'Рыба живёт в воде и не умеет бегать или лазать. Нужна отрицательная форма.' },
+          { id: 'z2_3', before: 'A frog can', after: 'very high!', options: ['jump', 'jumps', 'jumping'], answer: 'jump', hint: 'После модального глагола can к действию не добавляются окончания -s или -ing.' },
+          { id: 'z2_4', before: '"Can a monkey climb?" — "Yes, it', after: '!"', options: ['is', 'can', "can't"], answer: 'can', hint: 'В кратком ответе обычно повторяется тот же глагол, с которого начался вопрос.' },
+          { id: 'z2_5', before: 'An elephant is big, so it', after: 'fly.', options: ['can', "can't"], answer: "can't", hint: 'Слон слишком тяжёлый для полётов — выбери отрицательную форму.' }
+        ]
+      },
+      3: {
+        id: 3,
+        nameRu: 'Замок Семьи',
+        nameEn: 'Family Castle',
+        book: 'Spotlight 3 / FF1',
+        bookColor: 'bg-indigo-500 text-white',
+        topic: 'have got / has got, семья и внешность',
+        clueText: 'Улика №3: В Замке Семьи нашли портрет хранителя с золотой шестерёнкой!',
+        cheatSheet: 'I, You, We, They → have got / haven\'t got. He, She, It (1 человек или предмет) → has got / hasn\'t got.',
+        questions: [
+          { id: 'z3_1', before: 'My brother', after: 'short brown hair.', options: ['have got', 'has got'], answer: 'has got', hint: 'My brother — это он (he, 3-е лицо ед. ч.).' },
+          { id: 'z3_2', before: 'We', after: 'a big friendly family.', options: ['have got', 'has got'], answer: 'have got', hint: 'Проверь, какая форма конструкции используется с местоимением we.' },
+          { id: 'z3_3', before: 'My little sister', after: 'blue eyes.', options: ['have got', 'has got'], answer: 'has got', hint: 'My little sister можно заменить на she (единственное число).' },
+          { id: 'z3_4', before: 'They', after: 'two cute puppies at home.', options: ['have got', 'has got'], answer: 'have got', hint: 'С местоимением they (множественное число) форма has не используется.' },
+          { id: 'z3_5', before: 'Grandpa', after: 'a beard, he is clean-shaven.', options: ["haven't got", "hasn't got"], answer: "hasn't got", hint: 'Grandpa (he) — выбери отрицательную форму для единственного числа.' }
+        ]
+      },
+      4: {
+        id: 4,
+        nameRu: 'Остров Еды',
+        nameEn: 'Food Island',
+        book: 'Spotlight 3 / FF2',
+        bookColor: 'bg-orange-500 text-white',
+        topic: 'Еда, some / any, like / don\'t like / doesn\'t like',
+        clueText: 'Улика №4: На коробке от пиццы нарисована стрелка к Комнате Загадок!',
+        cheatSheet: 'I/You/We/They → like / don\'t like. He/She/It → likes / doesn\'t like. some — в утверждениях (+), any — в отрицаниях (-) и вопросах (?).',
+        questions: [
+          { id: 'z4_1', before: 'I', after: 'pizza and ice cream!', options: ['like', 'likes'], answer: 'like', hint: 'С местоимением I к глаголу в Present Simple окончание -s не добавляется.' },
+          { id: 'z4_2', before: 'She', after: 'burgers. She prefers salad.', options: ["don't like", "doesn't like"], answer: "doesn't like", hint: 'Для he/she/it в отрицании нужен вспомогательный глагол с окончанием -es.' },
+          { id: 'z4_3', before: 'We have got', after: 'cheese on the table.', options: ['some', 'any'], answer: 'some', hint: 'Посмотри на тип предложения: это обычное утверждение (+).' },
+          { id: 'z4_4', before: "We haven't got", after: 'orange juice.', options: ['some', 'any'], answer: 'any', hint: 'В предложении есть отрицание (haven\'t got). Какое слово ставится в отрицаниях?' },
+          { id: 'z4_5', before: 'Have you got', after: 'apples for the pie?', options: ['some', 'any'], answer: 'any', hint: 'Обрати внимание на знак вопроса в конце предложения.' }
+        ]
+      },
+      5: {
+        id: 5,
+        nameRu: 'Город Игрушек',
+        nameEn: 'Toy City',
+        book: 'Spotlight 3 / FF1',
+        bookColor: 'bg-pink-600 text-white',
+        topic: 'this / that / these / those, a / an и множественное число',
+        clueText: 'Улика №5: Внутри игрушечного робота спрятан кусок карты Башни!',
+        cheatSheet: 'a + согласный звук, an + гласный звук. This/That → 1 предмет (is); These/Those → много (are). Исключения: mouse → mice, tooth → teeth, child → children.',
+        questions: [
+          { id: 'z5_1', before: 'Look! It is', after: 'orange robot.', options: ['a', 'an'], answer: 'an', hint: 'Посмотри на первый звук слова orange — это гласный звук.' },
+          { id: 'z5_2', before: '', after: 'is my favourite teddy bear (рядом в руках).', options: ['This', 'These', 'Those'], answer: 'This', hint: 'Предмет один (глагол is) и находится близко.' },
+          { id: 'z5_3', before: '', after: 'are my toy cars (рядом на полу).', options: ['This', 'That', 'These'], answer: 'These', hint: 'Предметов много (глагол are) и они рядом.' },
+          { id: 'z5_4', before: 'Look! Two white toy', after: 'are on the shelf.', options: ['mouse', 'mouses', 'mice'], answer: 'mice', hint: 'Слово mouse образует множественное число не по общему правилу (это слово-исключение).' },
+          { id: 'z5_5', before: 'The', after: 'are playing with blocks.', options: ['child', 'childs', 'children'], answer: 'children', hint: 'Глагол are подсказывает, что нужно множественное число-исключение от слова child.' }
+        ]
+      },
+      6: {
+        id: 6,
+        nameRu: 'Комната Загадок',
+        nameEn: 'Mystery Room',
+        book: 'Spotlight 3 / FF2',
+        bookColor: 'bg-blue-600 text-white',
+        topic: 'there is / there are и предлоги места (in / on / under / next to)',
+        clueText: 'Улика №6: В Комнате Загадок ключа нет — он точно в Башне Золотого Ключа!',
+        cheatSheet: 'There is + 1 предмет (a sofa). There are + много предметов (three chairs). in (в), on (на), under (под), next to (рядом с).',
+        questions: [
+          { id: 'z6_1', before: '', after: 'a big sofa in the living room.', options: ['There is', 'There are'], answer: 'There is', hint: 'A big sofa — предмет в единственном числе.' },
+          { id: 'z6_2', before: '', after: 'three chairs in the kitchen.', options: ['There is', 'There are'], answer: 'There are', hint: 'Three chairs — предметов несколько (множественное число).' },
+          { id: 'z6_3', before: 'The cat is sleeping', after: 'the bed (под кроватью).', options: ['on', 'under', 'in'], answer: 'under', hint: 'Вспомни английский предлог места со значением «под».' },
+          { id: 'z6_4', before: 'The lamp is', after: 'the table (на столе).', options: ['on', 'under', 'in'], answer: 'on', hint: 'Предмет лежит сверху на поверхности — выбери предлог «на».' },
+          { id: 'z6_5', before: 'The wardrobe is', after: 'the window (рядом с окном).', options: ['under', 'next to', 'in'], answer: 'next to', hint: 'Найди предлог со значением «рядом с / около».' }
+        ]
+      },
+      7: {
+        id: 7,
+        nameRu: 'Станция Времени',
+        nameEn: 'Time Station',
+        book: 'Spotlight 3 / FF2',
+        bookColor: 'bg-purple-600 text-white',
+        topic: 'Present Continuous и предлоги времени (in / on / at)',
+        clueText: 'Улика №7: Код от Башни Золотого Ключа расшифрован — финал открыт!',
+        cheatSheet: 'Present Continuous (сейчас): am / is / are + глагол-ing. Предлоги времени: in the morning/afternoon, on Monday/Saturday, at 8 o\'clock / at night.',
+        questions: [
+          { id: 'z7_1', before: 'Look! The hero', after: 'a tower right now.', options: ['is building', 'are building', 'am building'], answer: 'is building', hint: 'The hero — один персонаж (he/she). Выбери правильную связку для Present Continuous.' },
+          { id: 'z7_2', before: 'We', after: 'for the Golden Key at the moment.', options: ['is looking', 'are looking', 'am looking'], answer: 'are looking', hint: 'Подлежащее we (мы) требует форму глагола to be для множественного числа.' },
+          { id: 'z7_3', before: 'I go to school', after: "8 o'clock.", options: ['in', 'on', 'at'], answer: 'at', hint: 'Вспомни, какой предлог всегда ставится перед точным временем на часах.' },
+          { id: 'z7_4', before: 'We play Roblox', after: 'Saturday.', options: ['in', 'on', 'at'], answer: 'on', hint: 'Какой предлог времени используется с днями недели?' },
+          { id: 'z7_5', before: 'My team trains', after: 'the morning.', options: ['in', 'on', 'at'], answer: 'in', hint: 'Вспомни устойчивое выражение с частями дня (the morning / the afternoon).' }
+        ]
+      },
+      8: {
+        id: 8,
+        nameRu: 'Башня Золотого Ключа',
+        nameEn: 'Golden Key Tower',
+        book: 'ФИНАЛ • Все 4 учебника',
+        bookColor: 'bg-rblxGold text-slate-950',
+        topic: 'Чтение подсказки + Поиск тайника (+300 монет!)',
+        isFinal: true,
+        clueText: 'ФИНАЛ: Золотой Ключ найден за Золотыми Часами (Behind the Golden Clock)!',
+        cheatSheet: 'Внимательно прочитай текст на английском. Можно открыть перевод-подсказку, ответить на 3 вопроса и выбрать правильный тайник без единой ошибки!',
+        storyEn: "Welcome to the Golden Key Tower! Right now, a little parrot is flying near the top window. There isn't any key under the Red Bridge. The Blue Chest is empty — it hasn't got the key. A cat can't reach the Green Tower, and there is only a pizza box on it. Wait! Look behind the Golden Clock — something bright is shining there!",
+        storyRu: 'Добро пожаловать в Башню Золотого Ключа! Прямо сейчас маленький попугай летит у верхнего окна. Под Красным Мостом нет никакого ключа. Синий Сундук пуст — в нём нет ключа. Кот не может добраться до Зелёной Башни, да и там лежит только коробка от пиццы. Постой! Посмотри за Золотыми Часами — там блестит что-то яркое!',
+        questions: [
+          { id: 'z8_1', before: 'Is there a key under the Red Bridge?', after: '', options: ['Yes, there is', "No, there isn't"], answer: "No, there isn't", hint: 'Перечитай третье предложение текста про Red Bridge.' },
+          { id: 'z8_2', before: 'Has the Blue Chest got the Golden Key?', after: '', options: ['Yes, it has', "No, it hasn't"], answer: "No, it hasn't", hint: 'Посмотри в тексте, что сказано о Blue Chest (пуст ли он?).' },
+          { id: 'z8_3', before: 'What is flying near the top window right now?', after: '', options: ['A cat', 'A parrot', 'A fish'], answer: 'A parrot', hint: 'Найди во втором предложении текста, кто летит у верхнего окна.' }
+        ],
+        hidingSpots: [
+          { id: 'red_bridge', en: 'Under the Red Bridge', ru: 'Под Красным Мостом', svg: ICONS.spotBridge },
+          { id: 'blue_chest', en: 'In the Blue Chest', ru: 'В Синем Сундуке', svg: ICONS.spotChest },
+          { id: 'golden_clock', en: 'Behind the Golden Clock', ru: 'За Золотыми Часами', svg: ICONS.spotClock },
+          { id: 'green_tower', en: 'On the Green Tower', ru: 'На Зелёной Башне', svg: ICONS.spotTower }
+        ],
+        correctSpot: 'golden_clock'
+      }
+    };
+
+    /* =========================================================================
+     * 5. APPLICATION STATE
+     * ========================================================================= */
+    const state = {
+      screen: 'lobby', // 'lobby' | 'map' | 'zone' | 'victory'
+      teams: {
+        blue: {
+          name: 'Синие Блоксы',
+          score: 0,
+          players: [
+            { name: '', placeholder: 'Игрок 1', skinIdx: 0 },
+            { name: '', placeholder: 'Игрок 2', skinIdx: 2 }
+          ]
+        },
+        red: {
+          name: 'Красные Блоксы',
+          score: 0,
+          players: [
+            { name: '', placeholder: 'Игрок 3', skinIdx: 3 },
+            { name: '', placeholder: 'Игрок 4', skinIdx: 1 }
+          ]
+        }
+      },
+      // Turn rotation: 0: Blue P1, 1: Red P1, 2: Blue P2, 3: Red P2
+      turnStep: 0,
+      timerSetting: 0, // 0 = off, 45, 60
+      timeLeft: 0,
+      timerInterval: null,
+      activeZoneId: null,
+      completedZones: [], // array of captured zone IDs
+      capturedBy: {},     // { [zoneId]: 'blue' | 'red' }
+      answers: {},        // { [questionId]: selectedValue }
+      checkedStatus: {},  // { [questionId]: 'correct' | 'wrong' | 'missing' }
+      attemptFailed: false,
+      attemptFailReason: '', // 'errors' | 'timeout'
+      attemptFailErrors: 0,
+      zoneFeedback: '',
+      lockedNotice: '',
+      lockedShake: false,
+      cheatSheetOpen: false,
+      translationOpen: false
+    };
+
+    /* =========================================================================
+     * 6. HELPERS, TURN & TIMER MANAGEMENT
+     * ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getActiveTurn() {
+      const step = state.turnStep % 4;
+      const teamKey = step % 2 === 0 ? 'blue' : 'red';
+      const playerIdx = step < 2 ? 0 : 1;
+      const team = state.teams[teamKey];
+      const player = team.players[playerIdx];
+      const playerName = (player.name || '').trim() || player.placeholder;
+      const teamName = (team.name || '').trim() || (teamKey === 'blue' ? 'Синие Блоксы' : 'Красные Блоксы');
+      const skin = SKINS[player.skinIdx % SKINS.length];
+      return { teamKey, playerIdx, team, player, playerName, teamName, skin };
+    }
+
+    function getNextTurnPreview() {
+      const nextStep = (state.turnStep + 1) % 4;
+      const teamKey = nextStep % 2 === 0 ? 'blue' : 'red';
+      const playerIdx = nextStep < 2 ? 0 : 1;
+      return {
+        teamKey,
+        teamName: getTeamDisplayName(teamKey),
+        playerName: getPlayerDisplayName(teamKey, playerIdx)
+      };
+    }
+
+    function getTeamDisplayName(teamKey) {
+      return (state.teams[teamKey].name || '').trim() || (teamKey === 'blue' ? 'Синие Блоксы' : 'Красные Блоксы');
+    }
+
+    function getPlayerDisplayName(teamKey, idx) {
+      const p = state.teams[teamKey].players[idx];
+      return (p.name || '').trim() || p.placeholder;
+    }
+
+    function countStandardZones() {
+      return state.completedZones.filter((id) => id >= 1 && id <= 7).length;
+    }
+
+    function isBossUnlocked() {
+      return countStandardZones() >= 7;
+    }
+
+    function countTeamCaptures(teamKey) {
+      return Object.values(state.capturedBy).filter((t) => t === teamKey).length;
+    }
+
+    function clearZoneAnswers(zoneId) {
+      const z = ZONES[zoneId];
+      if (!z) return;
+      z.questions.forEach((q) => {
+        delete state.answers[q.id];
+        delete state.checkedStatus[q.id];
+      });
+      if (z.isFinal) {
+        delete state.answers['z8_spot'];
+        delete state.checkedStatus['z8_spot'];
+      }
+    }
+
+    function advanceTurn() {
+      state.turnStep = (state.turnStep + 1) % 4;
+    }
+
+    function stopRoundTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplayOnly() {
+      const el = document.getElementById('hud-timer-badge');
+      if (!el) return;
+      const urgent = state.timeLeft > 0 && state.timeLeft <= 5;
+      el.textContent = `⏱ ${state.timeLeft}с`;
+      el.className = `px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm font-black border-2 ${
+        urgent
+          ? 'bg-rblxRed text-white border-red-300 animate-pulse'
+          : 'bg-slate-800 text-rblxGold border-slate-600'
+      }`;
+    }
+
+    function startRoundTimer() {
+      stopRoundTimer();
+      if (!state.timerSetting || state.screen !== 'zone') return;
+      if (state.completedZones.includes(state.activeZoneId) || state.attemptFailed) return;
+
+      state.timeLeft = state.timerSetting;
+      updateTimerDisplayOnly();
+
+      state.timerInterval = setInterval(() => {
+        if (state.screen !== 'zone' || state.attemptFailed) {
+          stopRoundTimer();
+          return;
+        }
+        state.timeLeft -= 1;
+        if (state.timeLeft > 0 && state.timeLeft <= 5) {
+          SoundFX.tick(true);
+        }
+        if (state.timeLeft <= 0) {
+          stopRoundTimer();
+          SoundFX.timeUp();
+          handleCaptureFailure(state.activeZoneId, 'timeout', 0);
+          return;
+        }
+        updateTimerDisplayOnly();
+      }, 1000);
+    }
+
+    function returnToMapAfterFail() {
+      stopRoundTimer();
+      if (state.activeZoneId && !state.completedZones.includes(state.activeZoneId)) {
+        clearZoneAnswers(state.activeZoneId);
+      }
+      state.attemptFailed = false;
+      state.attemptFailReason = '';
+      state.attemptFailErrors = 0;
+      state.zoneFeedback = '';
+      state.cheatSheetOpen = false;
+      state.translationOpen = false;
+      advanceTurn();
+      state.screen = 'map';
+      state.activeZoneId = null;
+      document.getElementById('zone-modal').classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+     * 7. TOP ROBLOX HUD RENDERER
+     * ========================================================================= */
+    function renderHUD() {
+      const hud = document.getElementById('hud-content');
+      const muted = SoundFX.isMuted();
+
+      if (state.screen === 'lobby') {
+        hud.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-rblxGold border-b-4 border-rblxGoldDark flex items-center justify-center shadow">
+                <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(12 12 12)"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#111827" transform="rotate(12 12 12)"/></svg>
+              </div>
+              <div>
+                <h1 class="font-display text-base sm:text-xl font-black text-white tracking-wide leading-none">
+                  BLOX QUEST: <span class="text-rblxGold">Битва за Золотой Ключ</span>
+                </h1>
+                <p class="font-mono text-[10px] sm:text-xs font-bold text-slate-400 mt-0.5">
+                  2 vs 2 • Spotlight 2–3 &amp; Family and Friends 1–2
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-action="toggle-mute"
+              class="rblx-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-slate-100 text-xs sm:text-sm font-extrabold cursor-pointer"
+            >
+              ${muted ? ICONS.volOff : ICONS.volOn}
+              <span class="hidden sm:inline">${muted ? 'Звук выкл.' : 'Звук вкл.'}</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const active = getActiveTurn();
+      const isBlueTurn = active.teamKey === 'blue';
+      const standardFound = countStandardZones();
+      const blueCaptures = countTeamCaptures('blue');
+      const redCaptures = countTeamCaptures('red');
+      const showTimer =
+        state.timerSetting > 0 &&
+        state.screen === 'zone' &&
+        !state.completedZones.includes(state.activeZoneId) &&
+        !state.attemptFailed;
+
+      hud.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-2.5">
+          <!-- LEFT: BLUE TEAM -->
+          <div class="lg:col-span-4 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-900 border-2 ${
+            isBlueTurn && state.screen !== 'victory' ? 'border-rblxBlue blue-turn-glow' : 'border-slate-700 opacity-85'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex -space-x-2 shrink-0">
+                <div class="w-9 h-9 rounded-lg overflow-hidden ${isBlueTurn && active.playerIdx === 0 ? 'ring-2 ring-rblxGold z-10' : ''}">
+                  ${getRobloxAvatarSVG(SKINS[state.teams.blue.players[0].skinIdx].id, '#00A2FF')}
+                </div>
+                <div class="w-9 h-9 rounded-lg overflow-hidden ${isBlueTurn && active.playerIdx === 1 ? 'ring-2 ring-rblxGold z-10' : ''}">
+                  ${getRobloxAvatarSVG(SKINS[state.teams.blue.players[1].skinIdx].id, '#00A2FF')}
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-black text-xs sm:text-sm text-rblxBlue truncate">${escapeHtml(getTeamDisplayName('blue'))}</span>
+                  ${isBlueTurn && state.screen !== 'victory' ? '<span class="px-1.5 py-0.5 rounded bg-rblxBlue text-white font-mono text-[9px] font-black uppercase">ХОД</span>' : ''}
+                </div>
+                <div class="text-[11px] font-bold text-slate-400">Флагов: <span class="text-white">${blueCaptures}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-950 border border-rblxGold/40 shrink-0">
+              ${ICONS.coin}
+              <span class="font-mono font-black text-sm sm:text-base text-rblxGold">${state.teams.blue.score}</span>
+            </div>
+          </div>
+
+          <!-- CENTER: PROGRESS + ACTIVE PLAYER + HOST SWITCH -->
+          <div class="lg:col-span-4 flex flex-col items-center gap-1.5">
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 font-mono text-xs font-extrabold text-rblxGold">
+                🔑 Миры: ${standardFound} / 7
+              </span>
+
+              ${showTimer ? `
+                <span id="hud-timer-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm font-black border-2 bg-slate-800 text-rblxGold border-slate-600">
+                  ⏱ ${state.timeLeft}с
+                </span>
+              ` : ''}
+
+              ${state.screen !== 'victory' ? `
+                <button
+                  type="button"
+                  data-action="host-switch-turn"
+                  title="Кнопка ведущего: передать ход следующей команде"
+                  class="rblx-btn px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs border-b-2 border-amber-700 cursor-pointer"
+                >
+                  ⇄ Сменить ход
+                </button>
+              ` : ''}
+
+              <button
+                type="button"
+                data-action="toggle-mute"
+                aria-label="Переключить звук"
+                class="rblx-btn p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 cursor-pointer"
+              >
+                ${muted ? ICONS.volOff : ICONS.volOn}
+              </button>
+            </div>
+
+            ${state.screen !== 'victory' ? `
+              <div class="text-[11px] sm:text-xs font-extrabold text-slate-200 text-center">
+                Сейчас отвечает:
+                <span class="${isBlueTurn ? 'text-rblxBlue' : 'text-red-400'} font-black">
+                  ${escapeHtml(active.playerName)}
+                </span>
+                <span class="text-slate-400 font-mono">(${active.skin.role})</span>
+              </div>
+            ` : `
+              <div class="font-mono text-xs font-black text-rblxGold uppercase tracking-wider">
+                ★ ФИНАЛ ЗАВЕРШЁН ★
+              </div>
+            `}
+          </div>
+
+          <!-- RIGHT: RED TEAM -->
+          <div class="lg:col-span-4 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-900 border-2 ${
+            !isBlueTurn && state.screen !== 'victory' ? 'border-rblxRed red-turn-glow' : 'border-slate-700 opacity-85'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex -space-x-2 shrink-0">
+                <div class="w-9 h-9 rounded-lg overflow-hidden ${!isBlueTurn && active.playerIdx === 0 ? 'ring-2 ring-rblxGold z-10' : ''}">
+                  ${getRobloxAvatarSVG(SKINS[state.teams.red.players[0].skinIdx].id, '#E2231A')}
+                </div>
+                <div class="w-9 h-9 rounded-lg overflow-hidden ${!isBlueTurn && active.playerIdx === 1 ? 'ring-2 ring-rblxGold z-10' : ''}">
+                  ${getRobloxAvatarSVG(SKINS[state.teams.red.players[1].skinIdx].id, '#E2231A')}
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-black text-xs sm:text-sm text-red-400 truncate">${escapeHtml(getTeamDisplayName('red'))}</span>
+                  ${!isBlueTurn && state.screen !== 'victory' ? '<span class="px-1.5 py-0.5 rounded bg-rblxRed text-white font-mono text-[9px] font-black uppercase">ХОД</span>' : ''}
+                </div>
+                <div class="text-[11px] font-bold text-slate-400">Флагов: <span class="text-white">${redCaptures}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-950 border border-rblxGold/40 shrink-0">
+              ${ICONS.coin}
+              <span class="font-mono font-black text-sm sm:text-base text-rblxGold">${state.teams.red.score}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 8. SCREEN RENDERERS (LOBBY, MAP, ZONE, VICTORY PODIUM)
+     * ========================================================================= */
+    function renderTeamSetupCard(teamKey) {
+      const isBlue = teamKey === 'blue';
+      const team = state.teams[teamKey];
+      const hex = isBlue ? '#00A2FF' : '#E2231A';
+      const borderCls = isBlue ? 'border-rblxBlue' : 'border-rblxRed';
+      const badgeCls = isBlue ? 'bg-rblxBlue' : 'bg-rblxRed';
+
+      return `
+        <div class="rounded-3xl rblx-card border-4 ${borderCls} p-4 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-xl ${badgeCls} text-white font-display font-black text-xs sm:text-sm uppercase tracking-wider shadow">
+              ${isBlue ? '🔵 КОМАНДА СИНИХ' : '🔴 КОМАНДА КРАСНЫХ'}
+            </span>
+            <span class="font-mono text-xs font-bold text-slate-400">2 ИГРОКА</span>
+          </div>
+
+          <div class="mb-4">
+            <label class="block font-mono text-[11px] font-bold uppercase text-slate-400 mb-1">Название команды</label>
+            <input
+              type="text"
+              maxlength="22"
+              data-input="team-name"
+              data-team="${teamKey}"
+              value="${escapeHtml(team.name)}"
+              placeholder="${isBlue ? 'Синие Блоксы' : 'Красные Блоксы'}"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border-2 border-slate-600 focus:border-rblxGold focus:outline-none font-display font-black text-white text-base sm:text-lg"
+            />
+          </div>
+
+          <div class="space-y-3">
+            ${team.players.map((p, idx) => {
+              const skin = SKINS[p.skinIdx % SKINS.length];
+              return `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/90 border-2 border-slate-700">
+                  <button
+                    type="button"
+                    data-action="cycle-skin"
+                    data-team="${teamKey}"
+                    data-player="${idx}"
+                    title="Нажми, чтобы сменить скин"
+                    class="rblx-btn relative w-16 h-16 shrink-0 rounded-2xl overflow-hidden cursor-pointer"
+                  >
+                    ${getRobloxAvatarSVG(skin.id, hex)}
+                    <span class="absolute bottom-0 inset-x-0 bg-slate-950/80 text-[9px] font-mono font-bold text-rblxGold text-center py-0.5">
+                      СКИН ↻
+                    </span>
+                  </button>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <span class="font-mono text-[11px] font-bold text-slate-400">${p.placeholder}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600 font-mono text-[10px] font-bold text-amber-300">
+                        ${skin.role}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      maxlength="16"
+                      data-input="player-name"
+                      data-team="${teamKey}"
+                      data-player="${idx}"
+                      value="${escapeHtml(p.name)}"
+                      placeholder="${p.placeholder} (введи ник)"
+                      class="w-full px-3 py-2 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-rblxGold focus:outline-none font-bold text-white text-sm sm:text-base placeholder:text-slate-500"
+                    />
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLobbyScreen() {
+      const timerOptions = [
+        { val: 0, label: 'Без таймера' },
+        { val: 45, label: '⏱ 45 сек' },
+        { val: 60, label: '⏱ 60 сек' }
+      ];
+
+      return `
+        <section class="animate-pop space-y-6">
+          <div class="rounded-3xl rblx-card border-4 border-slate-700 p-5 sm:p-7 text-center relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-rblxGold flex items-center justify-center shrink-0 animate-float">
+                ${ICONS.goldenKey}
+              </div>
+              <div class="text-center sm:text-left">
+                <span class="inline-block px-3 py-0.5 rounded-lg bg-rblxGold text-slate-950 font-mono text-xs font-black uppercase tracking-wider mb-1.5">
+                  ROBLOX CLASSROOM BATTLE • 2 НА 2
+                </span>
+                <h2 class="font-display text-2xl sm:text-4xl font-black text-white leading-tight">
+                  BLOX QUEST: Битва за Золотой Ключ
+                </h2>
+                <p class="text-sm sm:text-base font-bold text-slate-300 mt-1">
+                  Захватывайте 7 миров по <span class="text-rblxBlue">Spotlight 2–3</span> и <span class="text-red-400">Family &amp; Friends 1–2</span> без единой ошибки и откройте Башню Золотого Ключа!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${renderTeamSetupCard('blue')}
+            ${renderTeamSetupCard('red')}
+          </div>
+
+          <div class="rounded-3xl rblx-card border-2 border-slate-700 p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="font-mono text-xs font-bold uppercase text-slate-400 mr-1">Таймер на раунд:</span>
+              ${timerOptions.map((opt) => `
+                <button
+                  type="button"
+                  data-action="set-timer"
+                  data-val="${opt.val}"
+                  class="rblx-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm border-b-4 cursor-pointer ${
+                    state.timerSetting === opt.val
+                      ? 'bg-rblxGold text-slate-950 border-rblxGoldDark'
+                      : 'bg-slate-800 text-slate-300 border-slate-950 hover:bg-slate-700'
+                  }"
+                >
+                  ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <button
+              type="button"
+              data-action="start-game"
+              class="rblx-btn w-full md:w-auto px-10 py-4 rounded-2xl bg-rblxGreen hover:bg-emerald-500 text-white font-display font-black text-xl sm:text-2xl border-b-4 border-rblxGreenDark shadow-xl cursor-pointer"
+            >
+              ▶ ИГРАТЬ (START QUEST)
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWorldMap() {
+      const active = getActiveTurn();
+      const isBlue = active.teamKey === 'blue';
+      const standardFound = countStandardZones();
+      const bossOpen = isBossUnlocked();
+      const bossDone = state.completedZones.includes(8);
+      const progressPct = Math.round((standardFound / 7) * 100);
+
+      return `
+        <section class="animate-pop space-y-5">
+          <!-- Map Turn Banner -->
+          <div class="rounded-3xl rblx-card border-2 ${isBlue ? 'border-rblxBlue/70' : 'border-rblxRed/70'} p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                ${getRobloxAvatarSVG(active.skin.id, isBlue ? '#00A2FF' : '#E2231A')}
+              </div>
+              <div>
+                <p class="font-mono text-xs font-bold uppercase ${isBlue ? 'text-rblxBlue' : 'text-red-400'}">
+                  ХОД КОМАНДЫ «${escapeHtml(active.teamName)}»
+                </p>
+                <h2 class="font-display text-lg sm:text-2xl font-black text-white leading-tight">
+                  ${escapeHtml(active.playerName)}, выбери любой открытый мир!
+                </h2>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-action="go-lobby"
+              class="rblx-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-slate-200 font-extrabold text-xs sm:text-sm cursor-pointer shrink-0"
+            >
+              ⚙️ Лобби команд
+            </button>
+          </div>
+
+          <!-- Strict 0-Errors Rule Warning Badge -->
+          <div class="rounded-2xl bg-amber-500/15 border-2 border-rblxGold/70 px-4 py-3 text-center">
+            <span class="font-display font-black text-xs sm:text-sm text-rblxGold">
+              ⚠️ Захват мира только без ошибок! При ошибке ход переходит соперникам
+            </span>
+          </div>
+
+          ${state.lockedNotice ? `
+            <div class="rounded-2xl bg-red-950/90 border-2 border-rblxRed p-4 text-red-100 font-extrabold text-sm sm:text-base flex items-center justify-between gap-3 animate-pop">
+              <span>🔒 ${escapeHtml(state.lockedNotice)}</span>
+              <button type="button" data-action="dismiss-locked" class="px-2 py-1 rounded bg-red-900 hover:bg-red-800 text-white font-black cursor-pointer">✕</button>
+            </div>
+          ` : ''}
+
+          <!-- 8 Roblox Worlds Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            ${[1, 2, 3, 4, 5, 6, 7].map((zid) => {
+              const z = ZONES[zid];
+              const capturedTeam = state.capturedBy[zid];
+              const isCaptured = Boolean(capturedTeam);
+              const borderCls = capturedTeam === 'blue'
+                ? 'border-rblxBlue'
+                : capturedTeam === 'red'
+                ? 'border-rblxRed'
+                : 'border-slate-600 hover:border-rblxGold';
+
+              return `
+                <button
+                  type="button"
+                  data-action="enter-zone"
+                  data-zone="${zid}"
+                  class="zone-card text-left rounded-3xl rblx-card border-4 ${borderCls} p-3.5 flex flex-col justify-between cursor-pointer"
+                >
+                  <div>
+                    <div class="relative rounded-2xl overflow-hidden border-2 border-slate-700 h-28 mb-3 bg-slate-900">
+                      ${ZONE_SVGS[zid]}
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-950/85 text-rblxGold font-mono text-[10px] font-black border border-slate-700">
+                        ZONE 0${zid}
+                      </span>
+                      <span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg ${z.bookColor} font-mono text-[10px] font-extrabold shadow">
+                        ${z.book}
+                      </span>
+                      ${isCaptured ? `
+                        <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg ${
+                          capturedTeam === 'blue' ? 'bg-rblxBlue' : 'bg-rblxRed'
+                        } text-white font-mono text-[10px] font-black shadow">
+                          ${capturedTeam === 'blue' ? ICONS.flagBlue : ICONS.flagRed}
+                          ${escapeHtml(getTeamDisplayName(capturedTeam))}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <h3 class="font-display text-lg font-black text-white leading-tight">${z.nameRu}</h3>
+                    <p class="font-mono text-xs font-bold text-slate-400 mb-2">${z.nameEn}</p>
+                    <p class="text-xs font-bold text-slate-200 bg-slate-900/80 border border-slate-700 rounded-xl px-2.5 py-1.5 leading-snug mb-3">
+                      ${z.topic}
+                    </p>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-slate-700 flex items-center justify-between text-xs sm:text-sm font-black">
+                    ${isCaptured ? `
+                      <span class="text-emerald-400">✓ Захвачено</span>
+                      <span class="text-slate-400 font-mono text-xs">Обзор →</span>
+                    ` : `
+                      <span class="text-rblxGold">+150 бонус</span>
+                      <span class="text-rblxGreen">Играть →</span>
+                    `}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+
+            <!-- ZONE 8: FINAL BOSS TOWER (LOCKED UNTIL 7/7) -->
+            <button
+              type="button"
+              data-action="${bossOpen ? 'enter-zone' : 'try-locked-boss'}"
+              data-zone="8"
+              class="zone-card text-left rounded-3xl p-3.5 flex flex-col justify-between cursor-pointer ${
+                state.lockedShake ? 'animate-shake' : ''
+              } ${
+                bossOpen
+                  ? 'bg-gradient-to-b from-amber-950/90 to-slate-900 border-4 border-rblxGold animate-gold-pulse'
+                  : 'bg-slate-950 border-4 border-slate-800'
+              }"
+            >
+              <div>
+                <div class="relative rounded-2xl overflow-hidden border-2 ${bossOpen ? 'border-rblxGold' : 'border-slate-800'} h-28 mb-3 bg-slate-950">
+                  <div class="${bossOpen ? '' : 'opacity-30 grayscale'} w-full h-full">
+                    ${ZONE_SVGS[8]}
+                  </div>
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-950/90 text-rblxGold font-mono text-[10px] font-black border border-rblxGold/50">
+                    BOSS #08
+                  </span>
+
+                  ${!bossOpen ? `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/70">
+                      ${ICONS.padlock}
+                      <span class="mt-1 px-2.5 py-0.5 rounded-lg bg-rblxRed text-white font-mono text-[10px] font-black uppercase tracking-wider">
+                        ЗАКРЫТО 🔒
+                      </span>
+                    </div>
+                  ` : `
+                    <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-lg ${bossDone ? 'bg-rblxGreen text-white' : 'bg-rblxGold text-slate-950'} font-mono text-[10px] font-black shadow">
+                      ${bossDone ? 'ПРОЙДЕНО ✓' : 'ОТКРЫТО 🔓'}
+                    </span>
+                  `}
+                </div>
+
+                <h3 class="font-display text-lg font-black leading-tight ${bossOpen ? 'text-rblxGold' : 'text-slate-400'}">
+                  ${ZONES[8].nameRu}
+                </h3>
+                <p class="font-mono text-xs font-bold mb-2 ${bossOpen ? 'text-amber-200/80' : 'text-slate-500'}">
+                  ${ZONES[8].nameEn}
+                </p>
+                <p class="text-xs font-bold rounded-xl px-2.5 py-1.5 leading-snug mb-3 ${
+                  bossOpen ? 'bg-amber-950/80 text-amber-100 border border-rblxGold/50' : 'bg-slate-900 text-slate-500 border border-slate-800'
+                }">
+                  ${ZONES[8].topic}
+                </p>
+              </div>
+
+              <div class="pt-2.5 border-t ${bossOpen ? 'border-rblxGold/40' : 'border-slate-800'}">
+                ${!bossOpen ? `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-400">
+                      <span>Захватите 7 миров:</span>
+                      <span class="font-mono text-rblxGold">${standardFound} / 7</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-700">
+                      <div class="h-full bg-gradient-to-r from-rblxGold to-yellow-300 transition-all duration-500" style="width:${progressPct}%"></div>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="flex items-center justify-between text-sm font-black text-rblxGold">
+                    <span>🔓 В БАШНЮ (+300!)</span>
+                    <span>→</span>
+                  </div>
+                `}
+              </div>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQuestionBlock(q, idx, isLocked) {
+      const selected = state.answers[q.id];
+      const status = state.checkedStatus[q.id];
+
+      let cardBorder = 'border-slate-700 bg-slate-900/85';
+      if (status === 'correct') cardBorder = 'border-rblxGreen bg-emerald-950/35';
+      if (status === 'wrong') cardBorder = 'border-rblxRed bg-red-950/45 animate-shake';
+      if (status === 'missing') cardBorder = 'border-rblxGold bg-amber-950/25';
+
+      const blankHtml = selected
+        ? `<span class="inline-block px-3 py-0.5 mx-1 rounded-lg font-black ${
+            status === 'correct'
+              ? 'bg-rblxGreen text-white'
+              : status === 'wrong'
+              ? 'bg-rblxRed text-white'
+              : 'bg-rblxGold text-slate-950'
+          }">${escapeHtml(selected)}</span>`
+        : `<span class="inline-block w-16 sm:w-20 border-b-4 border-dashed border-slate-500 mx-1">&nbsp;</span>`;
+
+      const hasAfter = q.after !== '';
+      const startsPunct = /^[.,?!]/.test(q.after || '');
+      const sentenceHtml = hasAfter
+        ? `${q.before ? escapeHtml(q.before) + ' ' : ''}${blankHtml}${startsPunct ? escapeHtml(q.after) : ' ' + escapeHtml(q.after)}`
+        : `${escapeHtml(q.before)} ${blankHtml}`;
+
+      return `
+        <div class="rounded-2xl border-2 p-4 transition-colors ${cardBorder}">
+          <div class="flex items-start gap-3 text-base sm:text-xl font-extrabold text-white leading-snug mb-3">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-600 text-rblxGold font-mono text-sm font-black shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="flex-1 pt-0.5">${sentenceHtml}</div>
+            ${status === 'correct' ? '<span class="text-rblxGreen text-2xl font-black shrink-0">✓</span>' : ''}
+            ${status === 'wrong' ? '<span class="text-rblxRed text-2xl font-black shrink-0">✗</span>' : ''}
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 sm:pl-11">
+            ${q.options.map((opt) => {
+              const isSel = selected === opt;
+              let btnCls = 'bg-slate-800 hover:bg-slate-700 text-slate-100 border-slate-950';
+              if (isSel) {
+                if (status === 'correct') btnCls = 'bg-rblxGreen text-white border-rblxGreenDark';
+                else if (status === 'wrong') btnCls = 'bg-rblxRed text-white border-rblxRedDark';
+                else btnCls = 'bg-rblxBlue text-white border-rblxBlueDark';
+              }
+              return `
+                <button
+                  type="button"
+                  ${isLocked ? 'disabled' : ''}
+                  data-action="select-answer"
+                  data-qid="${escapeHtml(q.id)}"
+                  data-value="${escapeHtml(opt)}"
+                  class="rblx-btn min-h-[46px] px-5 py-2 rounded-xl border-b-4 font-extrabold text-base sm:text-lg ${
+                    isLocked ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer'
+                  } ${btnCls}"
+                >
+                  ${escapeHtml(opt)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${status === 'wrong' ? `
+            <div class="mt-3 sm:ml-11 px-3.5 py-2.5 rounded-xl bg-red-950/85 border border-rblxRed text-red-200 text-sm font-bold">
+              💡 Подсказка: ${escapeHtml(q.hint)}
+            </div>
+          ` : ''}
+
+          ${status === 'missing' ? `
+            <div class="mt-2 sm:ml-11 text-rblxGold text-sm font-bold">
+              👆 Выбери один из вариантов выше!
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderZoneScreen(zoneId) {
+      const z = ZONES[zoneId];
+      const active = getActiveTurn();
+      const isBlue = active.teamKey === 'blue';
+      const capturedTeam = state.capturedBy[zoneId];
+      const isSolved = Boolean(capturedTeam);
+      const isLocked = isSolved || state.attemptFailed;
+
+      return `
+        <section class="animate-pop rounded-3xl rblx-card border-4 ${z.isFinal ? 'border-rblxGold' : 'border-slate-700'} p-4 sm:p-7 space-y-5">
+          <!-- Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              data-action="${state.attemptFailed ? 'fail-return-map' : 'go-map'}"
+              class="rblx-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-slate-100 font-extrabold text-xs sm:text-sm cursor-pointer"
+            >
+              ${state.attemptFailed ? '🗺️ На карту (передать ход)' : '← На карту миров'}
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-xl ${z.bookColor} font-mono text-xs font-black">
+                ${z.book}
+              </span>
+              ${isSolved ? `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl ${capturedTeam === 'blue' ? 'bg-rblxBlue' : 'bg-rblxRed'} text-white font-mono text-xs font-black">
+                  ${capturedTeam === 'blue' ? ICONS.flagBlue : ICONS.flagRed}
+                  Захвачено: ${escapeHtml(getTeamDisplayName(capturedTeam))}
+                </span>
+              ` : `
+                <span class="px-3 py-1 rounded-xl ${isBlue ? 'bg-rblxBlue/20 text-rblxBlue border border-rblxBlue' : 'bg-rblxRed/20 text-red-300 border border-rblxRed'} font-mono text-xs font-black">
+                  Играет: ${escapeHtml(active.playerName)}
+                </span>
+              `}
+            </div>
+          </div>
+
+          <!-- Strict 0-Errors Rule Warning Badge -->
+          ${!isSolved ? `
+            <div class="rounded-2xl bg-amber-500/15 border-2 border-rblxGold/70 px-4 py-2.5 text-center">
+              <span class="font-display font-black text-xs sm:text-sm text-rblxGold">
+                ⚠️ Захват мира только без ошибок! При ошибке ход переходит соперникам
+              </span>
+            </div>
+          ` : ''}
+
+          <!-- Inline Failure Banner (visible if user closed modal to review hints) -->
+          ${state.attemptFailed ? `
+            <div class="rounded-2xl bg-red-950/90 border-2 border-rblxRed p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
+              <div class="text-center sm:text-left">
+                <p class="font-display font-black text-lg text-red-300">❌ ЗАХВАТ НЕ ПРОИЗОШЁЛ!</p>
+                <p class="text-sm font-bold text-red-100">
+                  ${state.attemptFailReason === 'timeout'
+                    ? 'Время на раунд истекло! Монеты и флаг не начислены.'
+                    : `Найдено ошибок: ${state.attemptFailErrors}. Посмотрите подсказки под красными карточками — ход переходит соперникам.`}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-action="fail-return-map"
+                class="rblx-btn px-5 py-2.5 rounded-xl bg-rblxRed hover:bg-red-500 text-white font-display font-black text-sm border-b-4 border-rblxRedDark shrink-0 cursor-pointer"
+              >
+                🗺️ На карту (передать ход)
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Zone Title + Collapsible Cheat Sheet -->
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b-2 border-slate-700">
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-16 rounded-2xl overflow-hidden border-2 border-slate-600 shrink-0 hidden sm:block">
+                ${ZONE_SVGS[zoneId]}
+              </div>
+              <div>
+                <span class="font-mono text-xs font-black uppercase text-rblxGold">
+                  ${z.isFinal ? 'FINAL BOSS ZONE #08' : `ROBLOX ZONE 0${zoneId}`}
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
+                  ${z.nameRu} <span class="text-slate-400 text-lg sm:text-xl font-bold">(${z.nameEn})</span>
+                </h2>
+                <p class="text-sm font-bold text-slate-300 mt-0.5">${z.topic}</p>
+              </div>
+            </div>
+
+            <div class="md:max-w-xs w-full shrink-0">
+              <button
+                type="button"
+                data-action="toggle-cheatsheet"
+                class="rblx-btn w-full text-left rounded-2xl bg-amber-500/15 hover:bg-amber-500/20 border-2 border-rblxGold/70 p-3.5 cursor-pointer"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display font-black text-sm text-rblxGold">💡 Подсказка-памятка</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 text-rblxGold">
+                    ${state.cheatSheetOpen ? 'Скрыть ▲' : 'Открыть ▼'}
+                  </span>
+                </div>
+                ${state.cheatSheetOpen ? `
+                  <p class="mt-2.5 pt-2 border-t border-rblxGold/30 text-xs sm:text-sm font-bold text-amber-100 leading-relaxed">
+                    ${escapeHtml(z.cheatSheet)}
+                  </p>
+                ` : ''}
+              </button>
+            </div>
+          </div>
+
+          <!-- Zone 8 Story Reading Box -->
+          ${z.isFinal ? `
+            <div class="rounded-2xl bg-slate-900 border-2 border-rblxGold/60 p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-lg bg-rblxGold text-slate-950 font-mono text-xs font-black uppercase">
+                  📜 СЕКРЕТНАЯ ЗАПИСКА БАШНИ
+                </span>
+                <button
+                  type="button"
+                  data-action="toggle-translation"
+                  class="rblx-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border-b-2 border-slate-950 text-amber-300 font-extrabold text-xs cursor-pointer"
+                >
+                  ${state.translationOpen ? 'Скрыть перевод' : 'Показать перевод'}
+                </button>
+              </div>
+              <p class="text-base sm:text-xl font-extrabold text-white leading-relaxed">
+                ${z.storyEn}
+              </p>
+              ${state.translationOpen ? `
+                <p class="pt-3 border-t border-slate-700 text-sm sm:text-base font-bold text-amber-200 leading-relaxed animate-pop">
+                  Перевод: ${z.storyRu}
+                </p>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Questions List -->
+          <div class="space-y-3.5">
+            ${z.questions.map((q, i) => renderQuestionBlock(q, i, isLocked)).join('')}
+          </div>
+
+          <!-- Zone 8 Hiding Spots Selector -->
+          ${z.isFinal ? `
+            <div class="space-y-3 pt-2">
+              <h3 class="font-display text-xl font-black text-rblxGold">
+                🔑 Где спрятан Золотой Ключ? Выбери правильный тайник!
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${z.hidingSpots.map((spot) => {
+                  const isSel = state.answers['z8_spot'] === spot.id;
+                  const st = state.checkedStatus['z8_spot'];
+                  let cls = 'border-slate-700 hover:border-rblxGold';
+                  if (isSel) {
+                    if (st === 'correct') cls = 'border-rblxGreen ring-4 ring-rblxGreen/30';
+                    else if (st === 'wrong') cls = 'border-rblxRed ring-4 ring-rblxRed/30 animate-shake';
+                    else cls = 'border-rblxBlue ring-4 ring-rblxBlue/30';
+                  }
+                  return `
+                    <button
+                      type="button"
+                      ${isLocked ? 'disabled' : ''}
+                      data-action="select-answer"
+                      data-qid="z8_spot"
+                      data-value="${spot.id}"
+                      class="rblx-btn rounded-2xl bg-slate-900 border-4 p-3 text-center ${isLocked ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer'} ${cls}"
+                    >
+                      <div class="rounded-xl overflow-hidden mb-2">${spot.svg}</div>
+                      <div class="font-display font-black text-lg text-white">${spot.en}</div>
+                      <div class="text-xs font-bold text-amber-300">${spot.ru}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${state.checkedStatus['z8_spot'] === 'wrong' ? `
+                <div class="px-4 py-2.5 rounded-xl bg-red-950/80 border border-rblxRed text-red-200 text-sm font-bold">
+                  💡 Подсказка: Перечитай самое последнее предложение в записке про то, где блестит ключ.
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Missing Answers Feedback Banner -->
+          ${state.zoneFeedback ? `
+            <div class="rounded-2xl bg-amber-950/90 border-2 border-rblxGold p-4 text-amber-200 font-extrabold text-sm sm:text-base text-center animate-pop">
+              ${escapeHtml(state.zoneFeedback)}
+            </div>
+          ` : ''}
+
+          <!-- Bottom Action Button -->
+          <div class="pt-2 flex justify-center">
+            ${state.attemptFailed ? `
+              <button
+                type="button"
+                data-action="fail-return-map"
+                class="rblx-btn w-full sm:w-auto px-10 py-4 rounded-2xl bg-rblxRed hover:bg-red-500 text-white font-display font-black text-lg sm:text-xl border-b-4 border-rblxRedDark shadow-xl cursor-pointer"
+              >
+                🗺️ На карту (передать ход)
+              </button>
+            ` : !isSolved ? `
+              <button
+                type="button"
+                data-action="check-zone"
+                data-zone="${zoneId}"
+                class="rblx-btn w-full sm:w-auto px-10 py-4 rounded-2xl ${
+                  z.isFinal
+                    ? 'bg-rblxGold hover:bg-yellow-400 text-slate-950 border-rblxGoldDark'
+                    : 'bg-rblxGreen hover:bg-emerald-500 text-white border-rblxGreenDark'
+                } font-display font-black text-lg sm:text-xl border-b-4 shadow-xl cursor-pointer"
+              >
+                ${z.isFinal ? '🏆 Проверить и забрать Золотой Ключ!' : '✓ Проверить ответы и захватить мир'}
+              </button>
+            ` : `
+              <button
+                type="button"
+                data-action="go-map"
+                class="rblx-btn px-8 py-3.5 rounded-2xl bg-rblxBlue hover:bg-sky-400 text-white font-display font-black text-lg border-b-4 border-rblxBlueDark cursor-pointer"
+              >
+                🗺️ Вернуться на карту миров
+              </button>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderVictoryScreen() {
+      const blueScore = state.teams.blue.score;
+      const redScore = state.teams.red.score;
+      const blueName = getTeamDisplayName('blue');
+      const redName = getTeamDisplayName('red');
+
+      let winnerTitle = '🤝 БОЕВАЯ НИЧЬЯ!';
+      let winnerColor = 'text-rblxGold';
+      if (blueScore > redScore) {
+        winnerTitle = `🏆 ПОБЕДА: ${blueName}!`;
+        winnerColor = 'text-rblxBlue';
+      } else if (redScore > blueScore) {
+        winnerTitle = `🏆 ПОБЕДА: ${redName}!`;
+        winnerColor = 'text-red-400';
+      }
+
+      const firstTeam = redScore > blueScore ? 'red' : 'blue';
+      const secondTeam = firstTeam === 'blue' ? 'red' : 'blue';
+
+      return `
+        <section class="animate-pop rounded-3xl rblx-card border-4 border-rblxGold p-6 sm:p-9 text-center space-y-7">
+          <div>
+            <div class="w-24 h-24 mx-auto mb-4 rounded-3xl bg-slate-900 border-4 border-rblxGold flex items-center justify-center shadow-xl animate-float">
+              ${ICONS.goldenKey}
+            </div>
+            <span class="inline-block px-4 py-1 rounded-xl bg-rblxGold text-slate-950 font-mono text-xs sm:text-sm font-black uppercase tracking-widest mb-2">
+              ЗОЛОТОЙ КЛЮЧ НАЙДЕН • МИССИЯ ВЫПОЛНЕНА!
+            </span>
+            <h2 class="font-display text-3xl sm:text-5xl font-black ${winnerColor} leading-tight">
+              ${escapeHtml(winnerTitle)}
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto items-end">
+            ${[firstTeam, secondTeam].map((tKey, rank) => {
+              const isBlue = tKey === 'blue';
+              const hex = isBlue ? '#00A2FF' : '#E2231A';
+              const isTie = blueScore === redScore;
+              const placeLabel = isTie ? '🥇 1 МЕСТО' : rank === 0 ? '🥇 1 МЕСТО — ЧЕМПИОНЫ' : '🥈 2 МЕСТО';
+              const heightPad = rank === 0 || isTie ? 'pt-6 pb-6' : 'pt-4 pb-5 opacity-95';
+
+              return `
+                <div class="rounded-3xl bg-slate-900 border-4 ${isBlue ? 'border-rblxBlue' : 'border-rblxRed'} px-5 ${heightPad} shadow-xl">
+                  <div class="inline-block px-3 py-1 rounded-xl ${rank === 0 || isTie ? 'bg-rblxGold text-slate-950' : 'bg-slate-700 text-slate-200'} font-mono text-xs font-black mb-3">
+                    ${placeLabel}
+                  </div>
+                  <h3 class="font-display text-2xl font-black ${isBlue ? 'text-rblxBlue' : 'text-red-400'} mb-2">
+                    ${escapeHtml(getTeamDisplayName(tKey))}
+                  </h3>
+
+                  <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-slate-950 border-2 border-rblxGold/60 mb-4">
+                    ${ICONS.coin}
+                    <span class="font-mono text-2xl font-black text-rblxGold">${state.teams[tKey].score}</span>
+                    <span class="font-mono text-xs font-bold text-slate-400">BLOX-COINS</span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    ${state.teams[tKey].players.map((p, i) => {
+                      const skin = SKINS[p.skinIdx % SKINS.length];
+                      return `
+                        <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3 flex flex-col items-center">
+                          <div class="w-16 h-16 mb-2">${getRobloxAvatarSVG(skin.id, hex)}</div>
+                          <div class="font-display font-black text-sm sm:text-base text-white truncate max-w-full">
+                            ${escapeHtml(getPlayerDisplayName(tKey, i))}
+                          </div>
+                          <div class="font-mono text-[10px] font-bold text-amber-300">${skin.role}</div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/90 border-2 border-slate-700 p-4 sm:p-5 text-left">
+            <h4 class="font-mono text-xs font-black uppercase tracking-wider text-rblxGold text-center mb-3">
+              ИТОГИ ЗАХВАТА МИРОВ (8 ИЗ 8)
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${[1, 2, 3, 4, 5, 6, 7, 8].map((zid) => {
+                const z = ZONES[zid];
+                const cap = state.capturedBy[zid];
+                return `
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700">
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs text-white truncate">${zid}. ${z.nameRu}</div>
+                      <div class="font-mono text-[10px] text-slate-400 truncate">${z.book}</div>
+                    </div>
+                    <span class="shrink-0">
+                      ${cap === 'blue' ? ICONS.flagBlue : ICONS.flagRed}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              data-action="new-game"
+              class="rblx-btn px-10 py-4 rounded-2xl bg-rblxGreen hover:bg-emerald-500 text-white font-display font-black text-xl border-b-4 border-rblxGreenDark shadow-xl cursor-pointer"
+            >
+              🔄 Новая игра
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      renderHUD();
+      const root = document.getElementById('app-root');
+
+      if (state.screen === 'lobby') {
+        root.innerHTML = renderLobbyScreen();
+      } else if (state.screen === 'map') {
+        root.innerHTML = renderWorldMap();
+      } else if (state.screen === 'zone' && state.activeZoneId) {
+        root.innerHTML = renderZoneScreen(state.activeZoneId);
+      } else if (state.screen === 'victory') {
+        root.innerHTML = renderVictoryScreen();
+      }
+    }
+
+    /* =========================================================================
+     * 9. STRICT 0-ERRORS VALIDATION, FAILURE & SUCCESS MODALS
+     * ========================================================================= */
+    function handleCheckZone(zoneId) {
+      const z = ZONES[zoneId];
+      const allItems = z.isFinal
+        ? [...z.questions, { id: 'z8_spot', answer: z.correctSpot }]
+        : [...z.questions];
+
+      let missing = 0;
+      let wrong = 0;
+
+      allItems.forEach((item) => {
+        const val = state.answers[item.id];
+        if (!val) {
+          state.checkedStatus[item.id] = 'missing';
+          missing++;
+        } else if (val === item.answer) {
+          state.checkedStatus[item.id] = 'correct';
+        } else {
+          state.checkedStatus[item.id] = 'wrong';
+          wrong++;
+        }
+      });
+
+      if (missing > 0) {
+        SoundFX.wrong();
+        state.zoneFeedback = 'Сначала выберите ответы на все вопросы в этом мире!';
+        render();
+        return;
+      }
+
+      // STRICT RULE: ANY ERROR => CAPTURE FAILS!
+      if (wrong > 0) {
+        stopRoundTimer();
+        SoundFX.failCapture();
+        handleCaptureFailure(zoneId, 'errors', wrong);
+        return;
+      }
+
+      // 0 ERRORS => CAPTURE SUCCEEDS!
+      stopRoundTimer();
+      state.zoneFeedback = '';
+      state.attemptFailed = false;
+
+      const active = getActiveTurn();
+      const wasBossOpen = isBossUnlocked();
+
+      const questionCoins = allItems.length * 100;
+      const captureBonus = z.isFinal ? 300 : 150;
+      const totalEarned = questionCoins + captureBonus;
+
+      if (!state.completedZones.includes(zoneId)) {
+        state.completedZones.push(zoneId);
+        state.capturedBy[zoneId] = active.teamKey;
+        state.teams[active.teamKey].score += totalEarned;
+      }
+
+      const justUnlockedBoss = !wasBossOpen && isBossUnlocked();
+
+      if (z.isFinal) {
+        SoundFX.victory();
+        state.screen = 'victory';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        Confetti.start();
+        return;
+      }
+
+      if (justUnlockedBoss) {
+        SoundFX.bossUnlock();
+      } else {
+        SoundFX.zoneWin();
+        setTimeout(() => SoundFX.coin(), 350);
+      }
+
+      render();
+      showZoneSuccessModal(zoneId, active, questionCoins, captureBonus, totalEarned, justUnlockedBoss);
+    }
+
+    function handleCaptureFailure(zoneId, reason, errorCount) {
+      state.attemptFailed = true;
+      state.attemptFailReason = reason;
+      state.attemptFailErrors = errorCount;
+      state.zoneFeedback = '';
+      render();
+      showZoneFailureModal(zoneId, reason, errorCount);
+    }
+
+    function showZoneFailureModal(zoneId, reason, errorCount) {
+      const z = ZONES[zoneId];
+      const modal = document.getElementById('zone-modal');
+      const card = document.getElementById('zone-modal-card');
+      const badge = document.getElementById('modal-badge');
+      const icon = document.getElementById('modal-icon');
+      const title = document.getElementById('modal-title');
+      const clue = document.getElementById('modal-clue');
+      const rewardBox = document.getElementById('modal-reward-box');
+      const nextTurnEl = document.getElementById('modal-next-turn');
+      const primaryBtn = document.getElementById('modal-primary-btn');
+      const secondaryBtn = document.getElementById('modal-secondary-btn');
+
+      const next = getNextTurnPreview();
+
+      card.className = 'animate-pop relative w-full max-w-lg rounded-3xl rblx-card border-4 border-rblxRed p-6 sm:p-8 text-center';
+      badge.textContent = '❌ ЗАХВАТ НЕ ПРОИЗОШЁЛ!';
+      badge.className = 'inline-block px-4 py-1.5 rounded-xl bg-rblxRed text-white font-display font-black text-sm sm:text-base uppercase tracking-wider border-b-4 border-rblxRedDark mb-4';
+      icon.innerHTML = ICONS.failX;
+      title.textContent = `${z.nameRu} остался свободным`;
+      clue.textContent = reason === 'timeout'
+        ? 'Время на раунд вышло! Захват мира засчитывается только при 100% правильных ответов до конца таймера.'
+        : `Допущено ошибок: ${errorCount}. По правилу игры захват мира происходит только без ошибок!`;
+
+      rewardBox.innerHTML = `
+        <div class="text-sm font-extrabold text-red-300">
+          Монеты и флаг не начислены (0 Blox-монет). Ответы в мире будут сброшены.
+        </div>
+      `;
+
+      nextTurnEl.textContent = `Ход переходит: ${next.teamName} (${next.playerName})`;
+
+      primaryBtn.textContent = '🗺️ На карту (передать ход)';
+      primaryBtn.className = 'rblx-btn w-full py-3.5 px-6 rounded-2xl bg-rblxRed hover:bg-red-500 text-white font-display font-black text-lg border-b-4 border-rblxRedDark shadow-lg cursor-pointer';
+      primaryBtn.dataset.mode = 'fail-map';
+
+      secondaryBtn.textContent = '🔍 Закрыть окно и посмотреть подсказки';
+      secondaryBtn.dataset.mode = 'review-hints';
+      secondaryBtn.classList.remove('hidden');
+
+      modal.classList.remove('hidden');
+    }
+
+    function showZoneSuccessModal(zoneId, active, questionCoins, captureBonus, totalEarned, justUnlockedBoss) {
+      const z = ZONES[zoneId];
+      const modal = document.getElementById('zone-modal');
+      const card = document.getElementById('zone-modal-card');
+      const badge = document.getElementById('modal-badge');
+      const icon = document.getElementById('modal-icon');
+      const title = document.getElementById('modal-title');
+      const clue = document.getElementById('modal-clue');
+      const rewardBox = document.getElementById('modal-reward-box');
+      const nextTurnEl = document.getElementById('modal-next-turn');
+      const primaryBtn = document.getElementById('modal-primary-btn');
+      const secondaryBtn = document.getElementById('modal-secondary-btn');
+
+      const next = getNextTurnPreview();
+
+      card.className = 'animate-pop relative w-full max-w-lg rounded-3xl rblx-card border-4 border-rblxGold p-6 sm:p-8 text-center';
+      icon.innerHTML = `<div class="w-16 h-12 rounded-xl overflow-hidden">${ZONE_SVGS[zoneId]}</div>`;
+      clue.textContent = z.clueText;
+
+      rewardBox.innerHTML = `
+        <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold text-slate-200">
+          Ответы (0 ошибок): <span class="text-rblxGold font-mono">+${questionCoins}</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold text-slate-200">
+          Захват мира: <span class="text-rblxGold font-mono">+${captureBonus}</span>
+        </div>
+        <div class="w-full pt-1 flex items-center justify-center gap-1.5 font-display font-black text-xl text-rblxGold">
+          ${ICONS.coin} +${totalEarned} Blox-монет команде «${escapeHtml(active.teamName)}»!
+        </div>
+      `;
+
+      nextTurnEl.textContent = `Следующий ход: ${next.teamName} (${next.playerName})`;
+
+      if (justUnlockedBoss) {
+        badge.textContent = '🔓 БАШНЯ ЗОЛОТОГО КЛЮЧА ОТКРЫТА!';
+        badge.className = 'inline-block px-4 py-1.5 rounded-xl bg-rblxGold text-slate-950 font-display font-black text-sm sm:text-base uppercase tracking-wider border-b-4 border-rblxGoldDark mb-4';
+        title.textContent = 'Все 7 миров захвачены!';
+        primaryBtn.textContent = '🔓 В Башню Золотого Ключа →';
+        primaryBtn.className = 'rblx-btn w-full py-3.5 px-6 rounded-2xl bg-rblxGold hover:bg-yellow-400 text-slate-950 font-display font-black text-lg border-b-4 border-rblxGoldDark shadow-lg cursor-pointer';
+        primaryBtn.dataset.mode = 'success-zone8';
+
+        secondaryBtn.textContent = 'Сначала посмотреть карту миров';
+        secondaryBtn.dataset.mode = 'success-map';
+        secondaryBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = '✓ МИР ЗАХВАЧЕН БЕЗ ОШИБОК!';
+        badge.className = 'inline-block px-4 py-1.5 rounded-xl bg-rblxGreen text-white font-display font-black text-sm sm:text-base uppercase tracking-wider border-b-4 border-rblxGreenDark mb-4';
+        title.textContent = `${z.nameRu} захвачен!`;
+        primaryBtn.textContent = '🗺️ На карту миров →';
+        primaryBtn.className = 'rblx-btn w-full py-3.5 px-6 rounded-2xl bg-rblxGreen hover:bg-emerald-500 text-white font-display font-black text-lg border-b-4 border-rblxGreenDark shadow-lg cursor-pointer';
+        primaryBtn.dataset.mode = 'success-map';
+        secondaryBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function resetForNewGame() {
+      SoundFX.tap();
+      stopRoundTimer();
+      Confetti.stop();
+      state.teams.blue.score = 0;
+      state.teams.red.score = 0;
+      state.turnStep = 0;
+      state.activeZoneId = null;
+      state.completedZones = [];
+      state.capturedBy = {};
+      state.answers = {};
+      state.checkedStatus = {};
+      state.attemptFailed = false;
+      state.attemptFailReason = '';
+      state.attemptFailErrors = 0;
+      state.zoneFeedback = '';
+      state.lockedNotice = '';
+      state.lockedShake = false;
+      state.cheatSheetOpen = false;
+      state.translationOpen = false;
+      state.screen = 'lobby';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+     * 10. CONFETTI CELEBRATION ENGINE
+     * ========================================================================= */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+      let running = false;
+      const colors = ['#00A2FF', '#E2231A', '#00B06F', '#F5C518', '#ffffff', '#a855f7'];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function spawn(count = 150) {
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * -canvas.height * 0.85,
+            w: 8 + Math.random() * 6,
+            h: 6 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 3.4,
+            vy: 2.5 + Math.random() * 3.8,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function loop() {
+        if (!running) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = 0;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 30) {
+            active++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+        if (active > 0) rafId = requestAnimationFrame(loop);
+        else stop();
+      }
+
+      function start() {
+        resize();
+        canvas.classList.remove('hidden');
+        running = true;
+        spawn(150);
+        if (rafId) cancelAnimationFrame(rafId);
+        loop();
+      }
+
+      function stop() {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.classList.add('hidden');
+      }
+
+      window.addEventListener('resize', () => {
+        if (running) resize();
+      });
+
+      return { start, stop };
+    })();
+
+    /* =========================================================================
+     * 11. DELEGATED EVENT LISTENERS (CLEAN, APOSTROPHE-SAFE)
+     * ========================================================================= */
+    document.getElementById('top-hud').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'toggle-mute') {
+        SoundFX.toggleMute();
+        renderHUD();
+      } else if (action === 'host-switch-turn') {
+        SoundFX.switchTurn();
+        stopRoundTimer();
+        if (state.screen === 'zone' && state.activeZoneId && !state.completedZones.includes(state.activeZoneId)) {
+          clearZoneAnswers(state.activeZoneId);
+          state.attemptFailed = false;
+          state.attemptFailReason = '';
+          state.attemptFailErrors = 0;
+          state.zoneFeedback = '';
+        }
+        advanceTurn();
+        render();
+        if (state.screen === 'zone') startRoundTimer();
+      }
+    });
+
+    document.getElementById('modal-primary-btn').addEventListener('click', (e) => {
+      SoundFX.tap();
+      const mode = e.currentTarget.dataset.mode;
+
+      if (mode === 'fail-map') {
+        returnToMapAfterFail();
+        return;
+      }
+
+      document.getElementById('zone-modal').classList.add('hidden');
+      advanceTurn();
+      state.cheatSheetOpen = false;
+      state.translationOpen = false;
+      state.zoneFeedback = '';
+      state.lockedNotice = '';
+
+      if (mode === 'success-zone8') {
+        state.screen = 'zone';
+        state.activeZoneId = 8;
+        state.attemptFailed = false;
+        render();
+        startRoundTimer();
+      } else {
+        state.screen = 'map';
+        state.activeZoneId = null;
+        render();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('modal-secondary-btn').addEventListener('click', (e) => {
+      SoundFX.tap();
+      const mode = e.currentTarget.dataset.mode;
+      document.getElementById('zone-modal').classList.add('hidden');
+
+      if (mode === 'review-hints') {
+        // Stay on the locked zone screen so students can read grammar hints
+        return;
+      }
+
+      advanceTurn();
+      state.screen = 'map';
+      state.activeZoneId = null;
+      state.cheatSheetOpen = false;
+      state.translationOpen = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Live input updates for Lobby team names & player nicknames
+    document.getElementById('app-root').addEventListener('input', (e) => {
+      const input = e.target.closest('input[data-input]');
+      if (!input) return;
+      const type = input.dataset.input;
+      const teamKey = input.dataset.team;
+
+      if (type === 'team-name') {
+        state.teams[teamKey].name = input.value;
+      } else if (type === 'player-name') {
+        const idx = parseInt(input.dataset.player, 10);
+        state.teams[teamKey].players[idx].name = input.value;
+      }
+    });
+
+    document.getElementById('app-root').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+
+      if (action === 'cycle-skin') {
+        SoundFX.tap();
+        const teamKey = btn.dataset.team;
+        const idx = parseInt(btn.dataset.player, 10);
+        state.teams[teamKey].players[idx].skinIdx = (state.teams[teamKey].players[idx].skinIdx + 1) % SKINS.length;
+        render();
+      } else if (action === 'set-timer') {
+        SoundFX.tap();
+        state.timerSetting = parseInt(btn.dataset.val, 10);
+        render();
+      } else if (action === 'start-game') {
+        SoundFX.zoneWin();
+        state.screen = 'map';
+        state.activeZoneId = null;
+        state.lockedNotice = '';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'go-lobby') {
+        SoundFX.tap();
+        stopRoundTimer();
+        state.screen = 'lobby';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'go-map') {
+        SoundFX.tap();
+        stopRoundTimer();
+        if (state.activeZoneId && !state.completedZones.includes(state.activeZoneId)) {
+          clearZoneAnswers(state.activeZoneId);
+        }
+        state.screen = 'map';
+        state.activeZoneId = null;
+        state.attemptFailed = false;
+        state.zoneFeedback = '';
+        state.cheatSheetOpen = false;
+        state.translationOpen = false;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'fail-return-map') {
+        SoundFX.tap();
+        returnToMapAfterFail();
+      } else if (action === 'enter-zone') {
+        SoundFX.tap();
+        const zid = parseInt(btn.dataset.zone, 10);
+        if (zid === 8 && !isBossUnlocked()) return;
+        state.screen = 'zone';
+        state.activeZoneId = zid;
+        state.attemptFailed = false;
+        state.attemptFailReason = '';
+        state.attemptFailErrors = 0;
+        state.zoneFeedback = '';
+        state.lockedNotice = '';
+        state.cheatSheetOpen = false;
+        state.translationOpen = false;
+        render();
+        startRoundTimer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'try-locked-boss') {
+        SoundFX.lockRattle();
+        const left = 7 - countStandardZones();
+        state.lockedNotice = `Башня Золотого Ключа закрыта! Откроется после захвата всех 7 миров (осталось: ${left}).`;
+        state.lockedShake = true;
+        render();
+        setTimeout(() => { state.lockedShake = false; }, 420);
+      } else if (action === 'dismiss-locked') {
+        SoundFX.tap();
+        state.lockedNotice = '';
+        render();
+      } else if (action === 'select-answer') {
+        if (state.attemptFailed) return;
+        SoundFX.tap();
+        const qid = btn.dataset.qid;
+        const val = btn.dataset.value;
+        state.answers[qid] = val;
+        if (state.checkedStatus[qid]) delete state.checkedStatus[qid];
+        state.zoneFeedback = '';
+        render();
+      } else if (action === 'toggle-cheatsheet') {
+        SoundFX.tap();
+        state.cheatSheetOpen = !state.cheatSheetOpen;
+        render();
+      } else if (action === 'toggle-translation') {
+        SoundFX.tap();
+        state.translationOpen = !state.translationOpen;
+        render();
+      } else if (action === 'check-zone') {
+        const zid = parseInt(btn.dataset.zone, 10);
+        handleCheckZone(zid);
+      } else if (action === 'new-game') {
+        resetForNewGame();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Почини школьного робота! (Миссия: Present Simple — Gateway A1+)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #090e1a;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 22%, rgba(251, 146, 60, 0.14) 0%, transparent 42%),
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Карточка терминала лаборатории */
+        .lab-screen {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            color: #0f172a;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* Объёмные игровые кнопки */
+        .btn-3d {
+            transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+        .btn-3d:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+
+        /* Анимации */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        @keyframes floatRobot {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+        }
+
+        .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-shake { animation: shake 0.45s ease-in-out; }
+        .animate-float { animation: floatRobot 3s ease-in-out infinite; }
+
+        /* Пропуски [A] и [B] в предложениях */
+        .blank-a {
+            display: inline-block;
+            padding: 2px 10px;
+            margin: 0 3px;
+            border-radius: 10px;
+            background-color: #e0f2fe;
+            border: 2px dashed #0284c7;
+            color: #0369a1;
+            font-weight: 900;
+            transition: all 0.2s ease;
+        }
+        .blank-a.locked { border-style: solid; background-color: #bae6fd; }
+        .blank-a.correct { border-style: solid; border-color: #16a34a; background-color: #dcfce7; color: #15803d; }
+        .blank-a.wrong { border-style: solid; border-color: #dc2626; background-color: #fee2e2; color: #b91c1c; }
+
+        .blank-b {
+            display: inline-block;
+            padding: 2px 10px;
+            margin: 0 3px;
+            border-radius: 10px;
+            background-color: #ffedd5;
+            border: 2px dashed #ea580c;
+            color: #c2410c;
+            font-weight: 900;
+            transition: all 0.2s ease;
+        }
+        .blank-b.locked { border-style: solid; background-color: #fed7aa; }
+        .blank-b.correct { border-style: solid; border-color: #16a34a; background-color: #dcfce7; color: #15803d; }
+        .blank-b.wrong { border-style: solid; border-color: #dc2626; background-color: #fee2e2; color: #b91c1c; }
+
+        /* Конфетти */
+        #confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 70;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Контейнер для конфетти -->
+    <div id="confetti-container"></div>
+
+    <!-- Верхняя панель HUD -->
+    <header class="w-full bg-slate-900/95 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Лого и этап -->
+            <div class="flex items-center gap-2">
+                <button onclick="openMenuConfirm()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-xl transition active:scale-95" title="В главное меню">
+                    <span class="text-xl">🤖</span>
+                    <span class="font-black text-cyan-400 text-sm sm:text-base hidden sm:inline">B.O.T.-A1</span>
+                </button>
+                <div id="hud-stage" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 uppercase tracking-wider">
+                    Gateway A1+
+                </div>
+            </div>
+
+            <!-- Центр: Очки, Заряд робота, База данных -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Очки -->
+                <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                    <span class="text-amber-400">★</span>
+                    <span id="hud-score" class="text-white">0</span>
+                </div>
+
+                <!-- Заряд робота -->
+                <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold" title="Заряд робота B.O.T.-A1">
+                    <span class="text-emerald-400">⚡</span>
+                    <div class="w-16 sm:w-24 h-2.5 bg-slate-700 rounded-full overflow-hidden">
+                        <div id="hud-charge-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <span id="hud-charge-text" class="text-emerald-300 font-tech text-xs">0%</span>
+                </div>
+
+                <!-- База данных (улики) -->
+                <button onclick="openCluesModal()" class="btn-3d flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                    <span>🗂️</span>
+                    <span class="hidden sm:inline">База данных:</span>
+                    <span id="hud-clues-count" class="text-white">0</span>
+                </button>
+            </div>
+
+            <!-- Правая часть: Памятка и Звук -->
+            <div class="flex items-center gap-2">
+                <button onclick="openRulesModal()" class="btn-3d flex items-center gap-1.5 bg-amber-400 text-slate-950 font-black px-3 sm:px-4 py-1.5 rounded-xl border-b-4 border-amber-600 text-xs sm:text-sm shadow">
+                    <span>📖</span>
+                    <span>Памятка</span>
+                </button>
+                <button id="btn-mute" onclick="toggleMute()" class="btn-3d bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-xl text-base" aria-label="Звук">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер приложения -->
+    <main id="app" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 flex flex-col justify-center">
+        <!-- Динамический контент -->
+    </main>
+
+    <!-- Модальное окно: Памятка по Present Simple -->
+    <div id="rules-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50" onclick="closeModal('rules-modal')">
+        <div class="lab-screen rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto relative animate-pop" onclick="event.stopPropagation()">
+            <button onclick="closeModal('rules-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center font-black text-slate-700 transition">✕</button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-3xl">📖</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Памятка: Present Simple (Gateway A1+)</h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500">Распорядок дня, привычки и факты</p>
+                </div>
+            </div>
+
+            <div class="space-y-3.5 text-sm sm:text-base">
+                <!-- Утверждения -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+                    <div class="font-black text-sky-800 mb-1">✅ Утверждения (+): хвостик -s / -es / -ies</div>
+                    <p class="text-xs sm:text-sm text-slate-700 mb-2">После <strong>I / You / We / They</strong> глагол не меняется. После <strong>He / She / It</strong> добавляем окончание:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-tech text-xs">
+                        <div class="bg-white p-2 rounded-xl border border-sky-200">Обычно <strong>+s</strong>:<br>play → play<strong>s</strong></div>
+                        <div class="bg-white p-2 rounded-xl border border-sky-200">-ch/-sh/-o/-x <strong>+es</strong>:<br>watch → watch<strong>es</strong>, go → go<strong>es</strong></div>
+                        <div class="bg-white p-2 rounded-xl border border-sky-200">Согл.+y → <strong>-ies</strong>:<br>study → stud<strong>ies</strong><br>(have → <strong>has</strong>)</div>
+                    </div>
+                </div>
+
+                <!-- Отрицания -->
+                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3.5">
+                    <div class="font-black text-orange-800 mb-1">❌ Отрицания (−): don't / doesn't</div>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                        <strong>I / You / We / They</strong> + <strong>don't</strong> + V1 <em>(We don't go)</em><br>
+                        <strong>He / She / It</strong> + <strong>doesn't</strong> + V1 <u>без -s!</u> <em>(He doesn't like — НЕ likes!)</em>
+                    </p>
+                </div>
+
+                <!-- Вопросы и краткие ответы -->
+                <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-3.5">
+                    <div class="font-black text-violet-800 mb-1">❓ Вопросы (?) и краткие ответы</div>
+                    <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div><strong>Do</strong> + I/you/we/they + V1? → <em>Yes, I do. / No, they don't.</em></div>
+                        <div><strong>Does</strong> + he/she/it + V1 <u>(без -s!)</u>? → <em>Yes, he does. / No, she doesn't.</em></div>
+                    </div>
+                </div>
+
+                <!-- Наречия частотности -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+                    <div class="font-black text-emerald-800 mb-1">⏱️ Наречия частотности (always, usually, often, sometimes, never)</div>
+                    <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                        <div>1. <strong>ПЕРЕД</strong> обычным глаголом: <em>Jack <u>always plays</u> games.</em></div>
+                        <div>2. <strong>ПОСЛЕ</strong> глагола <strong>be (am/is/are)</strong>: <em>He <u>is never</u> late.</em></div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeModal('rules-modal')" class="btn-3d mt-5 w-full bg-slate-900 text-cyan-400 font-black py-3 rounded-2xl border-b-4 border-slate-950 text-base">
+                Понятно! Вернуться к ремонту 🤖
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: База данных (улики) -->
+    <div id="clues-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50" onclick="closeModal('clues-modal')">
+        <div class="lab-screen rounded-3xl max-w-lg w-full p-5 sm:p-6 max-h-[85vh] overflow-y-auto relative animate-pop" onclick="event.stopPropagation()">
+            <button onclick="closeModal('clues-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center font-black text-slate-700 transition">✕</button>
+            <div class="flex items-center gap-2.5 mb-4">
+                <span class="text-3xl">🗂️</span>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">База данных B.O.T.-A1</h2>
+                    <p class="text-xs font-bold text-slate-500">Восстановленные факты о секретном ученике</p>
+                </div>
+            </div>
+            <div id="clues-modal-list" class="space-y-2.5"></div>
+            <button onclick="closeModal('clues-modal')" class="btn-3d mt-5 w-full bg-cyan-500 text-slate-950 font-black py-2.5 rounded-xl border-b-4 border-cyan-700">
+                Закрыть базу
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Подтверждение выхода -->
+    <div id="confirm-menu-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('confirm-menu-modal')">
+        <div class="bg-slate-900 border-2 border-slate-700 rounded-3xl max-w-sm w-full p-6 text-center animate-pop shadow-2xl" onclick="event.stopPropagation()">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-xl font-black text-white mb-2">Выйти в главное меню?</h3>
+            <p class="text-slate-400 text-sm font-semibold mb-5">Текущий прогресс ремонта робота будет сброшен.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeModal('confirm-menu-modal')" class="btn-3d bg-slate-700 text-white font-bold py-2.5 rounded-xl border-b-4 border-slate-900">Остаться</button>
+                <button onclick="confirmGoHome()" class="btn-3d bg-rose-600 text-white font-bold py-2.5 rounded-xl border-b-4 border-rose-800">В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+           ========================================================================== */
+        const SoundFX = {
+            ctx: null,
+            muted: false,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            tone(freq, type, duration, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            },
+
+            click() { this.tone(560, 'sine', 0.05, 0, 0.08); },
+            lock() {
+                this.tone(480, 'triangle', 0.08, 0, 0.11);
+                this.tone(720, 'triangle', 0.09, 0.06, 0.11);
+            },
+            correct() {
+                this.tone(523.25, 'sine', 0.13, 0, 0.15);
+                this.tone(659.25, 'sine', 0.13, 0.08, 0.15);
+                this.tone(783.99, 'triangle', 0.24, 0.16, 0.18);
+            },
+            wrong() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(125, now + 0.26);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            },
+            victory() {
+                this.tone(523.25, 'triangle', 0.14, 0, 0.18);
+                this.tone(659.25, 'triangle', 0.14, 0.12, 0.18);
+                this.tone(783.99, 'triangle', 0.14, 0.24, 0.18);
+                this.tone(1046.5, 'triangle', 0.45, 0.36, 0.22);
+            }
+        };
+
+        function toggleMute() {
+            SoundFX.muted = !SoundFX.muted;
+            document.getElementById('btn-mute').textContent = SoundFX.muted ? '🔇' : '🔊';
+            if (!SoundFX.muted) SoundFX.click();
+        }
+
+        /* ==========================================================================
+           2. SVG-РОБОТ B.O.T.-A1 С ЖИВЫМИ ЭМОЦИЯМИ
+           ========================================================================== */
+        function renderRobotSVG(mood = 'idle', sizeClass = 'w-20 h-20 sm:w-24 sm:h-24') {
+            // mood: 'idle' | 'happy' | 'sad' | 'victory'
+            const visorColor = mood === 'happy' || mood === 'victory' ? '#10b981'
+                             : mood === 'sad' ? '#f43f5e' : '#38bdf8';
+
+            let eyesHTML = '';
+            let mouthHTML = '';
+
+            if (mood === 'happy' || mood === 'victory') {
+                eyesHTML = `
+                    <path d="M32 45 Q38 38 44 45" stroke="${visorColor}" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <path d="M56 45 Q62 38 68 45" stroke="${visorColor}" stroke-width="4" stroke-linecap="round" fill="none"/>
+                `;
+                mouthHTML = `<path d="M38 56 Q50 66 62 56" stroke="${visorColor}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+            } else if (mood === 'sad') {
+                eyesHTML = `
+                    <path d="M33 41 L43 49 M43 41 L33 49" stroke="${visorColor}" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M57 41 L67 49 M67 41 L57 49" stroke="${visorColor}" stroke-width="3.5" stroke-linecap="round"/>
+                `;
+                mouthHTML = `<path d="M39 60 Q50 53 61 60" stroke="${visorColor}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+            } else {
+                eyesHTML = `
+                    <circle cx="38" cy="45" r="5" fill="${visorColor}"/>
+                    <circle cx="62" cy="45" r="5" fill="${visorColor}"/>
+                `;
+                mouthHTML = `<rect x="41" y="56" width="18" height="4" rx="2" fill="${visorColor}"/>`;
+            }
+
+            return `
+                <svg viewBox="0 0 100 100" class="${sizeClass} animate-float shrink-0" aria-label="Робот B.O.T.-A1">
+                    <!-- Антенна -->
+                    <line x1="50" y1="10" x2="50" y2="24" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="50" cy="9" r="5" fill="${visorColor}"/>
+                    <!-- Уши -->
+                    <rect x="8" y="40" width="8" height="20" rx="4" fill="#64748b"/>
+                    <rect x="84" y="40" width="8" height="20" rx="4" fill="#64748b"/>
+                    <!-- Голова -->
+                    <rect x="16" y="24" width="68" height="54" rx="16" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+                    <!-- Экран-визор -->
+                    <rect x="24" y="32" width="52" height="36" rx="10" fill="#0f172a"/>
+                    ${eyesHTML}
+                    ${mouthHTML}
+                    <!-- Основание шеи -->
+                    <rect x="38" y="78" width="24" height="10" rx="4" fill="#64748b"/>
+                    <rect x="30" y="86" width="40" height="8" rx="4" fill="#334155"/>
+                </svg>
+            `;
+        }
+
+        /* ==========================================================================
+           3. БАЗА ЗАДАНИЙ (Gateway A1+ — Present Simple)
+           ========================================================================== */
+        const P1_AVATARS = ['🧑‍🚀', '🦊', '🤖', '⚡'];
+        const P2_AVATARS = ['👩‍🔬', '🦉', '🐱‍👤', '🔥'];
+
+        // ЭТАП 1: Модуль распорядка (6 кооперативных раундов)
+        const STAGE1_ROUNDS = [
+            {
+                topic: "Утверждения: He/She vs I/We",
+                parts: ["Tom ", " (get up) at 7:00, and I ", " (get up) at 7:30."],
+                p1: { options: ["get up", "gets up", "getting up"], correct: "gets up" },
+                p2: { options: ["get up", "gets up", "is get up"], correct: "get up" },
+                explanation: "Tom = He → добавляем -s (gets up). После I глагол не меняется (get up).",
+                clue: "Улика №1: Секретный ученик встаёт в 7:00 (gets up at 7:00)."
+            },
+            {
+                topic: "Окончания -es и -ies",
+                parts: ["My sister ", " (watch) TV after school and ", " (study) English."],
+                p1: { options: ["watchs", "watches", "watch"], correct: "watches" },
+                p2: { options: ["studys", "study", "studies"], correct: "studies" },
+                explanation: "После -ch добавляем -es (watches). В слове study (согласная + y) меняем y на -ies (studies).",
+                clue: "Улика №2: Этот ученик изучает французский (studies French)."
+            },
+            {
+                topic: "Отрицания: don't / doesn't",
+                parts: ["We ", " (not / go) to school on Sundays, and Max ", " (not / do) homework in the evening."],
+                p1: { options: ["don't go", "doesn't go", "not go"], correct: "don't go" },
+                p2: { options: ["don't do", "doesn't does", "doesn't do"], correct: "doesn't do" },
+                explanation: "С We используем don't + V1 (don't go). С Max (He) — doesn't + V1 без -s (doesn't do).",
+                clue: "Улика №3: Секретный ученик НЕ играет в футбол (doesn't play football)."
+            },
+            {
+                topic: "Глагол have / has и хобби",
+                parts: ["Lucy ", " (have) a guitar lesson on Fridays, and her friends ", " (chat) online."],
+                p1: { options: ["have", "haves", "has"], correct: "has" },
+                p2: { options: ["chat", "chats", "chatting"], correct: "chat" },
+                explanation: "Для He/She/It глагол have превращается в has! Her friends = They → глагол без -s (chat).",
+                clue: "Улика №4: По пятницам ученик смотрит фильмы (watches films on Fridays)."
+            },
+            {
+                topic: "Наречия частотности (always / never)",
+                parts: ["Jack ", " (always / play) computer games, and he ", " (never / be) late for school."],
+                p1: { options: ["plays always", "always plays", "always play"], correct: "always plays" },
+                p2: { options: ["never is", "is never", "are never"], correct: "is never" },
+                explanation: "Наречие ставится ПЕРЕД обычным глаголом (always plays), но ПОСЛЕ глагола be (is never).",
+                clue: "Улика №5: Секретный ученик всегда слушает музыку (always listens to music)."
+            },
+            {
+                topic: "Смешанный раунд: + и −",
+                parts: ["My dad ", " (drive) to work, but he ", " (not / like) traffic."],
+                p1: { options: ["drive", "drives", "driving"], correct: "drives" },
+                p2: { options: ["don't like", "doesn't likes", "doesn't like"], correct: "doesn't like" },
+                explanation: "My dad = He → drives. В отрицании doesn't «забирает» -s, поэтому пишем doesn't like.",
+                clue: "Улика №6: Этот ученик никогда не опаздывает в школу (is never late)!"
+            }
+        ];
+
+        // ЭТАП 2: Модуль вопросов и багов (4 асимметричных раунда)
+        const STAGE2_ROUNDS = [
+            {
+                title: "Калибровка №1: Вопрос и краткий ответ",
+                p1Prompt: "Собери правильный вопрос (Do/Does + глагол): «___ your brother ___ the guitar?»",
+                p1Options: ["Does ... play", "Do ... play", "Does ... plays"],
+                p1Correct: "Does ... play",
+                p2Prompt: "Выбери правильный краткий ответ на этот вопрос:",
+                p2Options: ["Yes, he does.", "Yes, he plays.", "Yes, he do."],
+                p2Correct: "Yes, he does.",
+                explanation: "Your brother = He → Does ... play (без -s!). В кратком ответе повторяем Does: Yes, he does."
+            },
+            {
+                title: "Калибровка №2: Поймай баг в отрицании",
+                p1Prompt: "Выбери правильный вопрос про хобби друзей: «___ they ___ shopping at weekends?»",
+                p1Options: ["Does ... go", "Do ... go", "Do ... goes"],
+                p1Correct: "Do ... go",
+                p2Prompt: "Найди ОДНО правильное предложение БЕЗ бага:",
+                p2Options: ["He doesn't likes sport.", "He don't like sport.", "He doesn't like sport."],
+                p2Correct: "He doesn't like sport.",
+                explanation: "С they используем Do ... go. В отрицании с He всегда doesn't + чистый глагол (doesn't like)."
+            },
+            {
+                title: "Калибровка №3: Вопрос про распорядок",
+                p1Prompt: "Дополни вопрос: «What time ___ she ___ a shower?»",
+                p1Options: ["does ... have", "does ... has", "do ... have"],
+                p1Correct: "does ... have",
+                p2Prompt: "Выбери правильный отрицательный краткий ответ на «Does she read books?»:",
+                p2Options: ["No, she don't.", "No, she doesn't.", "No, she isn't."],
+                p2Correct: "No, she doesn't.",
+                explanation: "После does всегда ставим начальную форму have (НЕ has!). Ответ с she: No, she doesn't."
+            },
+            {
+                title: "Калибровка №4: Баг с наречием частотности",
+                p1Prompt: "Выбери правильный вопрос: «___ you ___ to music every day?»",
+                p1Options: ["Do ... listen", "Does ... listen", "Do ... listens"],
+                p1Correct: "Do ... listen",
+                p2Prompt: "Найди предложение БЕЗ бага (проверь место usually):",
+                p2Options: ["She goes usually to bed at 10.", "She usually goes to bed at 10.", "She usually go to bed at 10."],
+                p2Correct: "She usually goes to bed at 10.",
+                explanation: "С you ставим Do ... listen. Наречие usually стоит ПЕРЕД глаголом goes: She usually goes."
+            }
+        ];
+
+        // ЭТАП 3: Профили 3 учеников (только Mia подходит под все улики!)
+        const STUDENTS = [
+            {
+                id: "alex",
+                name: "Alex",
+                emoji: "⚽",
+                profile: "Alex <strong>gets up at 7:00</strong> and <strong>plays football</strong> every day. He <strong>studies Spanish</strong> and <strong>sometimes listens to music</strong>. He <strong>watches films on Saturdays</strong>.",
+                isSecret: false
+            },
+            {
+                id: "mia",
+                name: "Mia",
+                emoji: "🎧",
+                profile: "Mia <strong>gets up at 7:00</strong> and <strong>is never late</strong> for school. She <strong>studies French</strong> and <strong>doesn't play football</strong>. She <strong>always listens to music</strong> and <strong>watches films on Fridays</strong>!",
+                isSecret: true
+            },
+            {
+                id: "leo",
+                name: "Leo",
+                emoji: "🎸",
+                profile: "Leo <strong>gets up at 8:00</strong> and <strong>is often late</strong>. He <strong>doesn't play football</strong>, he plays the guitar. He <strong>studies French</strong> and <strong>always listens to music</strong>.",
+                isSecret: false
+            }
+        ];
+
+        /* ==========================================================================
+           4. СОСТОЯНИЕ ИГРЫ
+           ========================================================================== */
+        let state = {
+            screen: 'start', // 'start' | 'stage1' | 'stage2' | 'stage3' | 'victory'
+            p1Name: 'Игрок 1',
+            p2Name: 'Игрок 2',
+            p1Avatar: '🧑‍🚀',
+            p2Avatar: '👩‍🔬',
+            score: 0,
+            charge: 0, // 0..100%
+            clues: [],
+            mistakes: [],
+            roundIndex: 0,
+            p1Choice: null,
+            p2Choice: null,
+            p1Locked: false,
+            p2Locked: false,
+            roundResolved: false,
+            robotMood: 'idle',
+            p1Vote: null,
+            p2Vote: null,
+            stage3Feedback: null
+        };
+
+        /* ==========================================================================
+           5. УПРАВЛЕНИЕ HUD И МОДАЛКАМИ
+           ========================================================================== */
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-charge-bar').style.width = state.charge + '%';
+            document.getElementById('hud-charge-text').textContent = state.charge + '%';
+            document.getElementById('hud-clues-count').textContent = state.clues.length;
+
+            const labels = {
+                start: 'Gateway A1+ • Кооператив',
+                stage1: 'Модуль 1/3 • Распорядок',
+                stage2: 'Модуль 2/3 • Вопросы и баги',
+                stage3: 'Модуль 3/3 • Расшифровка',
+                victory: 'Робот починен! 100%'
+            };
+            document.getElementById('hud-stage').textContent = labels[state.screen] || 'Gateway A1+';
+        }
+
+        function openRulesModal() {
+            SoundFX.click();
+            const m = document.getElementById('rules-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function openCluesModal() {
+            SoundFX.click();
+            const list = document.getElementById('clues-modal-list');
+            if (state.clues.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-500 font-bold">База данных пока пуста. Чините модули, чтобы восстановить улики!</div>`;
+            } else {
+                list.innerHTML = state.clues.map((c, idx) => `
+                    <div class="bg-cyan-50 border border-cyan-300 rounded-xl p-3 text-sm font-bold text-slate-800 flex items-start gap-2.5">
+                        <span class="text-cyan-700 font-black">#${idx + 1}</span>
+                        <span>${c}</span>
+                    </div>
+                `).join('');
+            }
+            const m = document.getElementById('clues-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function openMenuConfirm() {
+            SoundFX.click();
+            if (state.screen === 'start' || state.screen === 'victory') {
+                resetToStart();
+                return;
+            }
+            const m = document.getElementById('confirm-menu-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            SoundFX.click();
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmGoHome() {
+            closeModal('confirm-menu-modal');
+            resetToStart();
+        }
+
+        function resetToStart() {
+            clearConfetti();
+            state.screen = 'start';
+            state.score = 0;
+            state.charge = 0;
+            state.clues = [];
+            state.mistakes = [];
+            state.roundIndex = 0;
+            state.robotMood = 'idle';
+            resetRoundInputs();
+            render();
+        }
+
+        function resetRoundInputs() {
+            state.p1Choice = null;
+            state.p2Choice = null;
+            state.p1Locked = false;
+            state.p2Locked = false;
+            state.roundResolved = false;
+            state.robotMood = 'idle';
+            state.p1Vote = null;
+            state.p2Vote = null;
+            state.stage3Feedback = null;
+        }
+
+        /* ==========================================================================
+           6. ИГРОВАЯ ЛОГИКА
+           ========================================================================== */
+        function selectAvatar(player, emoji) {
+            SoundFX.click();
+            if (player === 1) state.p1Avatar = emoji;
+            else state.p2Avatar = emoji;
+            render();
+        }
+
+        function startMission() {
+            SoundFX.lock();
+            const n1 = document.getElementById('input-p1-name')?.value.trim();
+            const n2 = document.getElementById('input-p2-name')?.value.trim();
+            state.p1Name = n1 || 'Игрок 1';
+            state.p2Name = n2 || 'Игрок 2';
+
+            state.score = 0;
+            state.charge = 0;
+            state.clues = [];
+            state.mistakes = [];
+            state.screen = 'stage1';
+            state.roundIndex = 0;
+            resetRoundInputs();
+            render();
+        }
+
+        function selectOption(player, val) {
+            if (state.roundResolved) return;
+            if (player === 1 && state.p1Locked) return;
+            if (player === 2 && state.p2Locked) return;
+
+            SoundFX.click();
+            if (player === 1) state.p1Choice = val;
+            else state.p2Choice = val;
+            render();
+        }
+
+        function toggleLock(player) {
+            if (state.roundResolved) return;
+            if (player === 1) {
+                if (!state.p1Choice) return;
+                state.p1Locked = !state.p1Locked;
+            } else {
+                if (!state.p2Choice) return;
+                state.p2Locked = !state.p2Locked;
+            }
+            SoundFX.lock();
+
+            if (state.p1Locked && state.p2Locked) {
+                evaluateRound();
+            } else {
+                render();
+            }
+        }
+
+        function evaluateRound() {
+            state.roundResolved = true;
+
+            if (state.screen === 'stage1') {
+                const r = STAGE1_ROUNDS[state.roundIndex];
+                const p1Ok = state.p1Choice === r.p1.correct;
+                const p2Ok = state.p2Choice === r.p2.correct;
+
+                // Улику добавляем в любом случае после разбора, чтобы этап 3 всегда был интересен
+                state.clues.push(r.clue);
+
+                if (p1Ok && p2Ok) {
+                    state.score += 100;
+                    state.charge = Math.min(90, state.charge + 10);
+                    state.robotMood = 'happy';
+                    SoundFX.correct();
+                } else {
+                    state.charge = Math.min(90, state.charge + 5);
+                    state.robotMood = 'sad';
+                    SoundFX.wrong();
+                    if (!p1Ok) {
+                        state.mistakes.push({
+                            player: `${state.p1Avatar} ${state.p1Name}`,
+                            stage: 'Модуль 1',
+                            wrong: state.p1Choice,
+                            correct: r.p1.correct,
+                            explanation: r.explanation
+                        });
+                    }
+                    if (!p2Ok) {
+                        state.mistakes.push({
+                            player: `${state.p2Avatar} ${state.p2Name}`,
+                            stage: 'Модуль 1',
+                            wrong: state.p2Choice,
+                            correct: r.p2.correct,
+                            explanation: r.explanation
+                        });
+                    }
+                }
+            } else if (state.screen === 'stage2') {
+                const r = STAGE2_ROUNDS[state.roundIndex];
+                const p1Ok = state.p1Choice === r.p1Correct;
+                const p2Ok = state.p2Choice === r.p2Correct;
+
+                if (p1Ok && p2Ok) {
+                    state.score += 120;
+                    state.charge = Math.min(90, state.charge + 8);
+                    state.robotMood = 'happy';
+                    SoundFX.correct();
+                } else {
+                    state.charge = Math.min(90, state.charge + 4);
+                    state.robotMood = 'sad';
+                    SoundFX.wrong();
+                    if (!p1Ok) {
+                        state.mistakes.push({
+                            player: `${state.p1Avatar} ${state.p1Name}`,
+                            stage: 'Модуль 2 (Вопрос)',
+                            wrong: state.p1Choice,
+                            correct: r.p1Correct,
+                            explanation: r.explanation
+                        });
+                    }
+                    if (!p2Ok) {
+                        state.mistakes.push({
+                            player: `${state.p2Avatar} ${state.p2Name}`,
+                            stage: 'Модуль 2 (Ответ/Баг)',
+                            wrong: state.p2Choice,
+                            correct: r.p2Correct,
+                            explanation: r.explanation
+                        });
+                    }
+                }
+            }
+            render();
+        }
+
+        function nextStep() {
+            SoundFX.click();
+            if (state.screen === 'stage1') {
+                if (state.roundIndex < STAGE1_ROUNDS.length - 1) {
+                    state.roundIndex++;
+                    resetRoundInputs();
+                } else {
+                    state.screen = 'stage2';
+                    state.roundIndex = 0;
+                    resetRoundInputs();
+                }
+            } else if (state.screen === 'stage2') {
+                if (state.roundIndex < STAGE2_ROUNDS.length - 1) {
+                    state.roundIndex++;
+                    resetRoundInputs();
+                } else {
+                    state.screen = 'stage3';
+                    resetRoundInputs();
+                }
+            }
+            render();
+        }
+
+        function voteStudent(player, studentId) {
+            SoundFX.click();
+            if (player === 1) state.p1Vote = studentId;
+            else state.p2Vote = studentId;
+            state.stage3Feedback = null;
+            render();
+        }
+
+        function rebootRobot() {
+            if (!state.p1Vote || !state.p2Vote) return;
+
+            if (state.p1Vote !== state.p2Vote) {
+                SoundFX.wrong();
+                state.robotMood = 'sad';
+                state.stage3Feedback = 'Вы выбрали разных учеников! Обсудите улики из базы данных и выберите одного вместе.';
+                render();
+                return;
+            }
+
+            const chosen = STUDENTS.find(s => s.id === state.p1Vote);
+            if (chosen && chosen.isSecret) {
+                state.score += 200;
+                state.charge = 100;
+                state.robotMood = 'victory';
+                state.screen = 'victory';
+                SoundFX.victory();
+                render();
+                launchConfetti();
+            } else {
+                SoundFX.wrong();
+                state.robotMood = 'sad';
+                state.stage3Feedback = `Нет, это не ${chosen.name}! Проверьте все улики (время подъёма, футбол, французский, фильмы по пятницам).`;
+                render();
+            }
+        }
+
+        /* ==========================================================================
+           7. КОНФЕТТИ
+           ========================================================================== */
+        function launchConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            const colors = ['#38bdf8', '#fb923c', '#10b981', '#facc15', '#ec4899', '#a855f7'];
+            for (let i = 0; i < 65; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.width = (7 + Math.random() * 8) + 'px';
+                p.style.height = (7 + Math.random() * 10) + 'px';
+                p.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
+                p.style.animationDelay = (Math.random() * 0.7) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        function clearConfetti() {
+            document.getElementById('confetti-container').innerHTML = '';
+        }
+
+        /* ==========================================================================
+           8. РЕНДЕРИНГ ЭКРАНОВ
+           ========================================================================== */
+        function renderStart() {
+            const renderAvatars = (player, list, selected) => list.map(av => `
+                <button type="button" onclick="selectAvatar(${player}, '${av}')" class="w-12 h-12 rounded-xl text-2xl flex items-center justify-center border-2 transition ${selected === av ? (player === 1 ? 'bg-sky-500/30 border-sky-400 scale-110 shadow' : 'bg-orange-500/30 border-orange-400 scale-110 shadow') : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                    ${av}
+                </button>
+            `).join('');
+
+            return `
+                <div class="w-full max-w-4xl mx-auto animate-pop">
+                    <!-- Приветственная карточка -->
+                    <div class="lab-screen rounded-3xl p-5 sm:p-7 mb-5 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                        ${renderRobotSVG('idle', 'w-24 h-24 sm:w-28 sm:h-28')}
+                        <div>
+                            <div class="inline-block bg-cyan-600 text-white font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+                                Школьная лаборатория • Gateway A1+
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+                                Почини школьного робота! <span class="text-cyan-600">(Present Simple)</span>
+                            </h1>
+                            <p class="text-slate-600 font-bold text-sm sm:text-base mt-2">
+                                Школьный робот-помощник <strong>B.O.T.-A1</strong> сломался и перепутал расписание и хобби всех учеников! Объединитесь в команду, почините 3 модуля Present Simple и угадайте секретного ученика.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Настройка игроков -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Игрок 1 -->
+                        <div class="bg-slate-900/90 border-2 border-sky-500/60 rounded-3xl p-5 shadow-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-3 h-3 rounded-full bg-sky-400"></span>
+                                <h2 class="font-black text-sky-400 text-lg">Игрок 1 (Синяя панель)</h2>
+                            </div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Имя инженера</label>
+                            <input id="input-p1-name" type="text" maxlength="16" value="${state.p1Name}" class="w-full bg-slate-800 border border-slate-600 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-white font-bold outline-none mb-4">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Аватар</label>
+                            <div class="flex flex-wrap gap-2.5">${renderAvatars(1, P1_AVATARS, state.p1Avatar)}</div>
+                        </div>
+
+                        <!-- Игрок 2 -->
+                        <div class="bg-slate-900/90 border-2 border-orange-500/60 rounded-3xl p-5 shadow-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-3 h-3 rounded-full bg-orange-400"></span>
+                                <h2 class="font-black text-orange-400 text-lg">Игрок 2 (Оранжевая панель)</h2>
+                            </div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Имя инженера</label>
+                            <input id="input-p2-name" type="text" maxlength="16" value="${state.p2Name}" class="w-full bg-slate-800 border border-slate-600 focus:border-orange-400 rounded-xl px-3.5 py-2.5 text-white font-bold outline-none mb-4">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Аватар</label>
+                            <div class="flex flex-wrap gap-2.5">${renderAvatars(2, P2_AVATARS, state.p2Avatar)}</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="startMission()" class="btn-3d bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-black text-xl sm:text-2xl px-10 py-4 rounded-2xl border-b-4 border-emerald-700 shadow-2xl">
+                            Начать миссию! 🚀
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStage1() {
+            const r = STAGE1_ROUNDS[state.roundIndex];
+            const total = STAGE1_ROUNDS.length;
+
+            let blankACls = 'blank-a';
+            let blankBCls = 'blank-b';
+            if (state.roundResolved) {
+                blankACls += state.p1Choice === r.p1.correct ? ' correct' : ' wrong';
+                blankBCls += state.p2Choice === r.p2.correct ? ' correct' : ' wrong';
+            } else {
+                if (state.p1Locked) blankACls += ' locked';
+                if (state.p2Locked) blankBCls += ' locked';
+            }
+
+            const renderOpts = (player, opts, choice, locked, correctVal) => opts.map(opt => {
+                let cls = 'bg-slate-800 border-slate-600 text-slate-100 hover:border-slate-400';
+                if (state.roundResolved) {
+                    if (opt === correctVal) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-200';
+                    else if (opt === choice && opt !== correctVal) cls = 'bg-rose-600/30 border-rose-400 text-rose-200';
+                    else cls = 'bg-slate-800/50 border-slate-700 text-slate-500';
+                } else if (choice === opt) {
+                    cls = player === 1
+                        ? 'bg-sky-500 border-sky-200 text-slate-950 shadow-lg'
+                        : 'bg-orange-500 border-orange-200 text-slate-950 shadow-lg';
+                }
+                return `
+                    <button onclick="selectOption(${player}, '${opt.replace(/'/g, "\\'")}')" ${locked || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full text-left px-4 py-3 rounded-xl border-2 font-extrabold text-base sm:text-lg transition ${cls} ${locked && !state.roundResolved ? 'opacity-75 cursor-not-allowed' : ''}">
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            let feedbackHTML = '';
+            if (state.roundResolved) {
+                const bothOk = (state.p1Choice === r.p1.correct) && (state.p2Choice === r.p2.correct);
+                feedbackHTML = `
+                    <div class="animate-pop mt-5 rounded-2xl p-4 sm:p-5 border-2 ${bothOk ? 'bg-emerald-950/80 border-emerald-500' : 'bg-rose-950/80 border-rose-500'} flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <div class="text-lg sm:text-xl font-black ${bothOk ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${bothOk ? '⚡ Модуль заряжен! +100 ★' : '🔧 Обнаружен баг! Но улика восстановлена:'}
+                            </div>
+                            <div class="text-cyan-300 font-extrabold text-sm sm:text-base mt-1">🗂️ ${r.clue}</div>
+                            <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1">💡 ${r.explanation}</p>
+                        </div>
+                        <button onclick="nextStep()" class="btn-3d shrink-0 w-full sm:w-auto bg-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-xl border-b-4 border-amber-600 text-base sm:text-lg">
+                            ${state.roundIndex < total - 1 ? 'Дальше ➔' : 'К Модулю 2 ➔'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full animate-pop">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-400 mb-2">
+                        <span>МОДУЛЬ 1: РАСПОРЯДОК ДНЯ (${r.topic})</span>
+                        <span>Раунд ${state.roundIndex + 1} из ${total}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-gradient-to-r from-sky-400 to-orange-400 transition-all duration-300" style="width: ${((state.roundIndex + (state.roundResolved ? 1 : 0)) / total) * 100}%"></div>
+                    </div>
+
+                    <!-- Экран с роботом и предложением -->
+                    <div class="lab-screen rounded-3xl p-4 sm:p-6 mb-5 flex flex-col sm:flex-row items-center gap-4 ${state.roundResolved && state.robotMood === 'sad' ? 'animate-shake' : ''}">
+                        ${renderRobotSVG(state.robotMood, 'w-16 h-16 sm:w-20 sm:h-20')}
+                        <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed text-center sm:text-left">
+                            ${r.parts[0]}<span class="${blankACls}">${state.p1Choice || '[ A ]'}</span>${r.parts[1]}<span class="${blankBCls}">${state.p2Choice || '[ B ]'}</span>${r.parts[2]}
+                        </p>
+                    </div>
+
+                    <!-- Панели Игрока 1 и Игрока 2 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-900/90 border-2 ${state.p1Locked ? 'border-sky-400' : 'border-sky-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">${state.p1Avatar}</span>
+                                        <span class="font-black text-sky-400 text-base sm:text-lg">${state.p1Name}</span>
+                                    </div>
+                                    <span class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-lg text-xs font-black">Пропуск [A]</span>
+                                </div>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOpts(1, r.p1.options, state.p1Choice, state.p1Locked, r.p1.correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(1)" ${!state.p1Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p1Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-sky-500 text-slate-950 border-sky-700'} ${!state.p1Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p1Locked ? '✓ Готово! (Ждём напарника...)' : 'Готово!'}
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-900/90 border-2 ${state.p2Locked ? 'border-orange-400' : 'border-orange-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">${state.p2Avatar}</span>
+                                        <span class="font-black text-orange-400 text-base sm:text-lg">${state.p2Name}</span>
+                                    </div>
+                                    <span class="bg-orange-500/20 text-orange-300 border border-orange-400/40 px-2.5 py-0.5 rounded-lg text-xs font-black">Пропуск [B]</span>
+                                </div>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOpts(2, r.p2.options, state.p2Choice, state.p2Locked, r.p2.correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(2)" ${!state.p2Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p2Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-orange-500 text-slate-950 border-orange-700'} ${!state.p2Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p2Locked ? '✓ Готово! (Ждём напарника...)' : 'Готово!'}
+                            </button>
+                        </div>
+                    </div>
+
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        function renderStage2() {
+            const r = STAGE2_ROUNDS[state.roundIndex];
+            const total = STAGE2_ROUNDS.length;
+
+            const renderOpts = (player, opts, choice, locked, correctVal) => opts.map(opt => {
+                let cls = 'bg-slate-800 border-slate-600 text-slate-100 hover:border-slate-400';
+                if (state.roundResolved) {
+                    if (opt === correctVal) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-200';
+                    else if (opt === choice && opt !== correctVal) cls = 'bg-rose-600/30 border-rose-400 text-rose-200';
+                    else cls = 'bg-slate-800/50 border-slate-700 text-slate-500';
+                } else if (choice === opt) {
+                    cls = player === 1
+                        ? 'bg-sky-500 border-sky-200 text-slate-950 shadow-lg'
+                        : 'bg-orange-500 border-orange-200 text-slate-950 shadow-lg';
+                }
+                return `
+                    <button onclick="selectOption(${player}, '${opt.replace(/'/g, "\\'")}')" ${locked || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-sm sm:text-base transition ${cls} ${locked && !state.roundResolved ? 'opacity-75 cursor-not-allowed' : ''}">
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            let feedbackHTML = '';
+            if (state.roundResolved) {
+                const bothOk = (state.p1Choice === r.p1Correct) && (state.p2Choice === r.p2Correct);
+                feedbackHTML = `
+                    <div class="animate-pop mt-5 rounded-2xl p-4 sm:p-5 border-2 ${bothOk ? 'bg-emerald-950/80 border-emerald-500' : 'bg-rose-950/80 border-rose-500'} flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <div class="text-lg sm:text-xl font-black ${bothOk ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${bothOk ? '🎯 Калибровка успешна! +120 ★' : '🔧 Есть баг! Запомните правило:'}
+                            </div>
+                            <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1">💡 ${r.explanation}</p>
+                        </div>
+                        <button onclick="nextStep()" class="btn-3d shrink-0 w-full sm:w-auto bg-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-xl border-b-4 border-amber-600 text-base sm:text-lg">
+                            ${state.roundIndex < total - 1 ? 'Дальше ➔' : 'К финальной расшифровке ➔'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full animate-pop">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-400 mb-2">
+                        <span>МОДУЛЬ 2: ВОПРОСЫ И БАГИ</span>
+                        <span>Раунд ${state.roundIndex + 1} из ${total}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: ${((state.roundIndex + (state.roundResolved ? 1 : 0)) / total) * 100}%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3 mb-4">
+                        ${renderRobotSVG(state.robotMood, 'w-14 h-14')}
+                        <h2 class="text-lg sm:text-2xl font-black text-cyan-400">${r.title}</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Игрок 1: Вопрос -->
+                        <div class="bg-slate-900/90 border-2 ${state.p1Locked ? 'border-sky-400' : 'border-sky-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">${state.p1Avatar}</span>
+                                    <span class="font-black text-sky-400">${state.p1Name} — Собери вопрос</span>
+                                </div>
+                                <p class="text-slate-200 text-sm sm:text-base font-bold mb-3">${r.p1Prompt}</p>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOpts(1, r.p1Options, state.p1Choice, state.p1Locked, r.p1Correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(1)" ${!state.p1Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p1Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-sky-500 text-slate-950 border-sky-700'} ${!state.p1Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p1Locked ? '✓ Готово!' : 'Готово!'}
+                            </button>
+                        </div>
+
+                        <!-- Игрок 2: Ответ / Баг -->
+                        <div class="bg-slate-900/90 border-2 ${state.p2Locked ? 'border-orange-400' : 'border-orange-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">${state.p2Avatar}</span>
+                                    <span class="font-black text-orange-400">${state.p2Name} — Ответ / Анти-баг</span>
+                                </div>
+                                <p class="text-slate-200 text-sm sm:text-base font-bold mb-3">${r.p2Prompt}</p>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOpts(2, r.p2Options, state.p2Choice, state.p2Locked, r.p2Correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(2)" ${!state.p2Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p2Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-orange-500 text-slate-950 border-orange-700'} ${!state.p2Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p2Locked ? '✓ Готово!' : 'Готово!'}
+                            </button>
+                        </div>
+                    </div>
+
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        function renderStage3() {
+            const renderStudentCards = STUDENTS.map(s => `
+                <div class="lab-screen rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="text-3xl">${s.emoji}</span>
+                            <h3 class="font-black text-slate-900 text-lg">${s.name}</h3>
+                        </div>
+                        <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">${s.profile}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            const renderVotes = (player, currentVote) => STUDENTS.map(s => `
+                <button onclick="voteStudent(${player}, '${s.id}')" class="btn-3d w-full py-2.5 px-3 rounded-xl border-2 font-extrabold text-sm flex items-center gap-2 transition ${currentVote === s.id ? (player === 1 ? 'bg-sky-500 text-slate-950 border-sky-200' : 'bg-orange-500 text-slate-950 border-orange-200') : 'bg-slate-800 text-slate-200 border-slate-600 hover:border-slate-400'}">
+                    <span>${s.emoji}</span>
+                    <span>${s.name}</span>
+                </button>
+            `).join('');
+
+            return `
+                <div class="w-full animate-pop">
+                    <div class="text-center mb-4">
+                        <span class="inline-block bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-1">
+                            Модуль 3 • Финальная расшифровка
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">Кто секретный ученик? 🤖</h2>
+                        <p class="text-slate-400 text-sm font-bold">Сравните улики с профилями и выберите одного ученика вместе, чтобы перезагрузить B.O.T.-A1!</p>
+                    </div>
+
+                    <!-- Улики -->
+                    <div class="bg-slate-900/90 border border-cyan-500/40 rounded-2xl p-4 mb-5">
+                        <div class="font-black text-cyan-400 text-sm uppercase mb-2">🗂️ Восстановленные улики:</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${state.clues.map(c => `<span class="bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-xs font-bold px-2.5 py-1 rounded-lg">${c}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 3 профиля -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
+                        ${renderStudentCards}
+                    </div>
+
+                    <!-- Голосование -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div class="bg-slate-900/90 border-2 border-sky-500/50 rounded-2xl p-4">
+                            <div class="font-black text-sky-400 text-sm mb-2.5">${state.p1Avatar} Выбор: ${state.p1Name}</div>
+                            <div class="space-y-2">${renderVotes(1, state.p1Vote)}</div>
+                        </div>
+                        <div class="bg-slate-900/90 border-2 border-orange-500/50 rounded-2xl p-4">
+                            <div class="font-black text-orange-400 text-sm mb-2.5">${state.p2Avatar} Выбор: ${state.p2Name}</div>
+                            <div class="space-y-2">${renderVotes(2, state.p2Vote)}</div>
+                        </div>
+                    </div>
+
+                    ${state.stage3Feedback ? `
+                        <div class="animate-shake mb-4 p-3.5 rounded-xl bg-rose-950/90 border-2 border-rose-500 text-rose-200 font-bold text-center text-sm sm:text-base">
+                            ⚠️ ${state.stage3Feedback}
+                        </div>
+                    ` : ''}
+
+                    <div class="text-center">
+                        <button onclick="rebootRobot()" ${!state.p1Vote || !state.p2Vote ? 'disabled' : ''} class="btn-3d bg-emerald-500 text-slate-950 font-black text-lg sm:text-xl px-9 py-3.5 rounded-2xl border-b-4 border-emerald-700 shadow-xl ${!state.p1Vote || !state.p2Vote ? 'opacity-40 cursor-not-allowed' : ''}">
+                            Перезагрузить B.O.T.-A1! ⚡
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVictory() {
+            let stars = 1;
+            if (state.mistakes.length === 0) stars = 3;
+            else if (state.mistakes.length <= 3) stars = 2;
+
+            let starsHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                starsHTML += `<span class="text-5xl sm:text-6xl ${i <= stars ? '' : 'opacity-20 grayscale'}">⭐</span>`;
+            }
+
+            let mistakesHTML = '';
+            if (state.mistakes.length > 0) {
+                mistakesHTML = `
+                    <div class="mt-6 text-left bg-slate-950/70 border border-slate-700 rounded-2xl p-4 sm:p-5">
+                        <h3 class="font-black text-amber-400 text-base sm:text-lg mb-3">📝 Разбор ошибок (${state.mistakes.length}):</h3>
+                        <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                            ${state.mistakes.map(m => `
+                                <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-sm">
+                                    <div class="text-xs font-bold text-slate-400 mb-0.5">${m.player} • ${m.stage}</div>
+                                    <div>
+                                        <span class="text-rose-400 line-through font-bold mr-2">${m.wrong}</span>
+                                        <span class="text-emerald-400 font-black">✓ ${m.correct}</span>
+                                    </div>
+                                    <div class="text-slate-300 text-xs mt-1">💡 ${m.explanation}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                mistakesHTML = `
+                    <div class="mt-6 bg-emerald-950/70 border-2 border-emerald-500 rounded-2xl p-4 text-emerald-300 font-black text-base sm:text-lg">
+                        🎯 0 ошибок! Идеальная работа команды и 100% знание Present Simple!
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full max-w-2xl mx-auto animate-pop text-center">
+                    <div class="bg-slate-900/95 border-2 border-emerald-400/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <div class="flex justify-center mb-2">
+                            ${renderRobotSVG('victory', 'w-24 h-24')}
+                        </div>
+                        <div class="flex justify-center gap-2 mb-2">${starsHTML}</div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-emerald-400">B.O.T.-A1 успешно починен! 🎉</h2>
+                        <p class="text-slate-300 font-bold text-sm sm:text-base mt-1">
+                            Секретный ученик — <strong>Mia</strong>! Расписание школы спасено!
+                        </p>
+
+                        <div class="mt-5 flex flex-wrap justify-center gap-3">
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl font-black text-white">
+                                ${state.p1Avatar} ${state.p1Name} & ${state.p2Avatar} ${state.p2Name}
+                            </div>
+                            <div class="bg-amber-500/20 border border-amber-400/40 px-4 py-2 rounded-xl font-black text-amber-300">
+                                ★ Очки: ${state.score}
+                            </div>
+                        </div>
+
+                        ${mistakesHTML}
+
+                        <button onclick="resetToStart()" class="btn-3d mt-6 w-full sm:w-auto bg-cyan-400 text-slate-950 font-black text-lg px-10 py-3.5 rounded-2xl border-b-4 border-cyan-600 shadow-lg">
+                            Играть снова 🔄
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            updateHUD();
+            const app = document.getElementById('app');
+            if (state.screen === 'start') app.innerHTML = renderStart();
+            else if (state.screen === 'stage1') app.innerHTML = renderStage1();
+            else if (state.screen === 'stage2') app.innerHTML = renderStage2();
+            else if (state.screen === 'stage3') app.innerHTML = renderStage3();
+            else if (state.screen === 'victory') app.innerHTML = renderVictory();
+        }
+
+        window.onload = () => {
+            render();
+        };
+    </script>
+</body>
+</html>

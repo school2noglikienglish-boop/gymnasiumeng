@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детективное бюро: Дело о Золотом кубке (Past Simple vs Past Continuous)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-navy: #0f172a;
+            --bg-slate: #1e293b;
+            --parchment: #fdf8ec;
+            --parchment-border: #e2d4b7;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #0b1120;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
+                radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 26px 26px;
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Досье / Пергаментная карточка */
+        .dossier-card {
+            background: linear-gradient(180deg, #fffdf7 0%, #f8f0dc 100%);
+            color: #1e293b;
+            border: 2px solid #d6c5a3;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* Игровые 3D-кнопки */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+        .btn-3d:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+
+        /* Анимации */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.7; }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+
+        .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-shake { animation: shake 0.45s ease-in-out; }
+        .animate-pulse-gold { animation: pulseGlow 2s infinite; }
+
+        /* Подсветка пропусков A и B */
+        .blank-a {
+            display: inline-block;
+            padding: 2px 10px;
+            margin: 0 3px;
+            border-radius: 10px;
+            background-color: #e0f2fe;
+            border: 2px dashed #0284c7;
+            color: #0369a1;
+            font-weight: 900;
+            transition: all 0.25s ease;
+        }
+        .blank-a.locked {
+            border-style: solid;
+            background-color: #bae6fd;
+        }
+        .blank-a.correct {
+            border-style: solid;
+            border-color: #16a34a;
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .blank-a.wrong {
+            border-style: solid;
+            border-color: #dc2626;
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .blank-b {
+            display: inline-block;
+            padding: 2px 10px;
+            margin: 0 3px;
+            border-radius: 10px;
+            background-color: #fef3c7;
+            border: 2px dashed #d97706;
+            color: #b45309;
+            font-weight: 900;
+            transition: all 0.25s ease;
+        }
+        .blank-b.locked {
+            border-style: solid;
+            background-color: #fde68a;
+        }
+        .blank-b.correct {
+            border-style: solid;
+            border-color: #16a34a;
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .blank-b.wrong {
+            border-style: solid;
+            border-color: #dc2626;
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Конфетти */
+        #confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 70;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+
+        /* Скроллбар для модалок */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.2); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 8px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Контейнер конфетти -->
+    <div id="confetti-container"></div>
+
+    <!-- Верхняя панель HUD -->
+    <header class="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Логотип -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="openMenuConfirm()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-xl transition active:scale-95" title="В главное меню">
+                    <span class="text-xl">🔎</span>
+                    <span class="font-black text-amber-400 text-sm sm:text-base tracking-tight hidden sm:inline">Детективное бюро</span>
+                </button>
+                <div id="hud-stage-badge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300 uppercase tracking-wider">
+                    Gateway A2
+                </div>
+            </div>
+
+            <!-- Центр: Очки, Жизни, Улики -->
+            <div id="hud-stats" class="flex items-center gap-2 sm:gap-3">
+                <!-- Очки -->
+                <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                    <span class="text-amber-400">★</span>
+                    <span id="hud-score" class="text-white">0</span>
+                </div>
+
+                <!-- Общие значки (жизни) -->
+                <div id="hud-lives" class="flex items-center gap-0.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-xl text-sm sm:text-base" title="Общие значки команды">
+                    <!-- Рендерится через JS -->
+                </div>
+
+                <!-- Блокнот улик -->
+                <button onclick="openCluesModal()" class="btn-3d flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+                    <span>🗂️</span>
+                    <span class="hidden sm:inline">Улики:</span>
+                    <span id="hud-clues-count" class="text-amber-200">0</span>
+                </button>
+            </div>
+
+            <!-- Правая часть: Памятка и Звук -->
+            <div class="flex items-center gap-2">
+                <button onclick="openRulesModal()" class="btn-3d flex items-center gap-1.5 bg-amber-400 text-slate-950 font-black px-3 sm:px-4 py-1.5 rounded-xl border-b-4 border-amber-600 text-xs sm:text-sm shadow">
+                    <span>📖</span>
+                    <span>Памятка</span>
+                </button>
+                <button id="btn-mute" onclick="toggleMute()" class="btn-3d bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-xl text-base" aria-label="Звук">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основная игровая область -->
+    <main id="app" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 flex flex-col justify-center">
+        <!-- Динамический контент экранов -->
+    </main>
+
+    <!-- Модальное окно: Памятка по грамматике -->
+    <div id="rules-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50" onclick="closeModal('rules-modal')">
+        <div class="dossier-card rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto relative animate-pop" onclick="event.stopPropagation()">
+            <button onclick="closeModal('rules-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center font-black text-slate-700 transition">✕</button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-3xl">📖</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Памятка детектива: Past Simple vs Past Continuous</h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500">Учебник Gateway A2 — Справочник по временам</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base">
+                <!-- Сравнение времён -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+                        <div class="font-black text-sky-800 text-base mb-1">⚡ Past Simple (Факт / Действие)</div>
+                        <p class="text-slate-700 text-xs sm:text-sm mb-2">Короткое завершённое действие или цепочка событий в прошлом.</p>
+                        <div class="font-mono-code text-xs bg-white p-2 rounded-xl border border-sky-200 text-sky-900 space-y-1">
+                            <div><strong>+</strong> V2 / V-ed <em>(saw, stopped)</em></div>
+                            <div><strong>−</strong> didn't + V1 <em>(didn't hear)</em></div>
+                            <div><strong>?</strong> Did + S + V1? <em>(Did you see?)</em></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+                        <div class="font-black text-amber-800 text-base mb-1">⏳ Past Continuous (Процесс / Фон)</div>
+                        <p class="text-slate-700 text-xs sm:text-sm mb-2">Длительное действие в конкретный момент прошлого (at 7 pm) или фон.</p>
+                        <div class="font-mono-code text-xs bg-white p-2 rounded-xl border border-amber-200 text-amber-900 space-y-1">
+                            <div><strong>+</strong> was / were + V-ing</div>
+                            <div><strong>−</strong> wasn't / weren't + V-ing</div>
+                            <div><strong>?</strong> Was / Were + S + V-ing?</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Схема WHEN / WHILE -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+                    <div class="font-black text-emerald-800 text-base mb-2">🔗 Схема связок WHEN и WHILE</div>
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-800">
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                            <span class="font-black text-amber-600">WHILE</span> + <strong>Past Continuous</strong> (длительный фон), <strong>Past Simple</strong> (короткое прерывание).
+                            <div class="text-slate-500 italic mt-0.5">While I <u>was walking</u>, I <u>heard</u> a noise.</div>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                            <strong>Past Continuous</strong> + <span class="font-black text-sky-600">WHEN</span> + <strong>Past Simple</strong> (внезапное событие).
+                            <div class="text-slate-500 italic mt-0.5">We <u>were sleeping</u> when the phone <u>rang</u>.</div>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                            <span class="font-black text-amber-600">WHILE</span> + <strong>Past Continuous</strong> + <strong>Past Continuous</strong> (два параллельных процесса).
+                            <div class="text-slate-500 italic mt-0.5">While mum <u>was cooking</u>, dad <u>was reading</u>.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Мини-таблица неправильных глаголов -->
+                <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl p-3.5">
+                    <div class="font-black text-slate-800 text-base mb-2">📜 Неправильные глаголы в этом деле</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono-code text-xs text-slate-700">
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">see → <strong>saw</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">hear → <strong>heard</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">steal → <strong>stole</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">run → <strong>ran</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">fall → <strong>fell</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">take → <strong>took</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">catch → <strong>caught</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">ring → <strong>rang</strong></div>
+                        <div class="bg-white px-2 py-1 rounded-lg border border-slate-200">ride → <strong>rode</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeModal('rules-modal')" class="btn-3d mt-5 w-full bg-slate-900 text-amber-400 font-black py-3 rounded-2xl border-b-4 border-slate-950 text-base">
+                Понятно, вернуться к делу! 🔎
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Блокнот улик -->
+    <div id="clues-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50" onclick="closeModal('clues-modal')">
+        <div class="dossier-card rounded-3xl max-w-lg w-full p-5 sm:p-6 max-h-[85vh] overflow-y-auto relative animate-pop" onclick="event.stopPropagation()">
+            <button onclick="closeModal('clues-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center font-black text-slate-700 transition">✕</button>
+            <div class="flex items-center gap-2.5 mb-4">
+                <span class="text-3xl">🗂️</span>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Блокнот улик</h2>
+                    <p class="text-xs font-bold text-slate-500">Собранные факты по делу о Золотом кубке</p>
+                </div>
+            </div>
+            <div id="clues-modal-list" class="space-y-2.5">
+                <!-- Рендерится динамически -->
+            </div>
+            <button onclick="closeModal('clues-modal')" class="btn-3d mt-5 w-full bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl border-b-4 border-amber-700">
+                Закрыть блокнот
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Подтверждение выхода в меню -->
+    <div id="confirm-menu-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('confirm-menu-modal')">
+        <div class="bg-slate-900 border-2 border-slate-700 rounded-3xl max-w-sm w-full p-6 text-center animate-pop shadow-2xl" onclick="event.stopPropagation()">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-xl font-black text-white mb-2">Вернуться в главное меню?</h3>
+            <p class="text-slate-400 text-sm font-semibold mb-5">Текущий прогресс расследования будет сброшен.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeModal('confirm-menu-modal')" class="btn-3d bg-slate-700 text-white font-bold py-2.5 rounded-xl border-b-4 border-slate-900">Остаться</button>
+                <button onclick="confirmGoHome()" class="btn-3d bg-rose-600 text-white font-bold py-2.5 rounded-xl border-b-4 border-rose-800">В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+           ========================================================================== */
+        const SoundFX = {
+            ctx: null,
+            muted: false,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            tone(freq, type, duration, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            },
+
+            click() { this.tone(520, 'sine', 0.05, 0, 0.07); },
+            lock() {
+                this.tone(440, 'triangle', 0.08, 0, 0.12);
+                this.tone(660, 'triangle', 0.1, 0.06, 0.12);
+            },
+            correct() {
+                this.tone(523.25, 'sine', 0.14, 0, 0.15);
+                this.tone(659.25, 'sine', 0.14, 0.09, 0.15);
+                this.tone(783.99, 'triangle', 0.25, 0.18, 0.18);
+            },
+            wrong() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(210, now);
+                osc.frequency.exponentialRampToValueAtTime(130, now + 0.28);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.32);
+            },
+            victory() {
+                this.tone(523.25, 'triangle', 0.14, 0, 0.18);
+                this.tone(659.25, 'triangle', 0.14, 0.12, 0.18);
+                this.tone(783.99, 'triangle', 0.14, 0.24, 0.18);
+                this.tone(1046.5, 'triangle', 0.45, 0.36, 0.22);
+            }
+        };
+
+        function toggleMute() {
+            SoundFX.muted = !SoundFX.muted;
+            document.getElementById('btn-mute').textContent = SoundFX.muted ? '🔇' : '🔊';
+            if (!SoundFX.muted) SoundFX.click();
+        }
+
+        /* ==========================================================================
+           2. ДАННЫЕ ИГРЫ (Gateway A2: Past Simple vs Past Continuous)
+           ========================================================================== */
+        const AVATARS = ['🕵️‍♂️', '🕵️‍♀️', '🦊', '🦉', '🐱‍👤', '🤖'];
+
+        // ЭТАП 1: 6 раундов "Сбор улик: Показания свидетелей"
+        // Смешиваем роли: оба игрока тренируют и Past Simple, и Past Continuous, отрицания и вопросы.
+        const STAGE1_ROUNDS = [
+            {
+                witness: "Школьный охранник (Mr. Brown)",
+                witnessEmoji: "👮",
+                parts: ["Yesterday at 6:45 pm, I ", " near the school gate when I ", " a strange noise."],
+                p1: { options: ["walked", "was walking", "were walking"], correct: "was walking" },
+                p2: { options: ["heard", "was hearing", "hearing"], correct: "heard" },
+                explanation: "Длительный фон (was walking) прервало короткое внезапное действие после when (heard).",
+                clue: "Улика №1: Преступление произошло около 18:45 возле школьного входа."
+            },
+            {
+                witness: "Ученица из 6Б (Emma)",
+                witnessEmoji: "👧",
+                parts: ["While the thief ", " out of the window, he ", " a bright red jacket."],
+                p1: { options: ["climbed", "was climbing", "were climbing"], correct: "was climbing" },
+                p2: { options: ["wore", "was wearing", "wearing"], correct: "was wearing" },
+                explanation: "Два параллельных длительных процесса в прошлом (одежда как описание фона): was climbing + was wearing.",
+                clue: "Улика №2: На воре была ярко-красная куртка (red jacket)."
+            },
+            {
+                witness: "Спортсмен (Jake)",
+                witnessEmoji: "🛹",
+                parts: ["I ", " at the road when I ", " off my skateboard and saw someone running!"],
+                p1: { options: ["didn't look", "wasn't looking", "weren't looking"], correct: "wasn't looking" },
+                p2: { options: ["fell", "was falling", "falled"], correct: "fell" },
+                explanation: "Отрицательный фон в процессе (wasn't looking) и резкое короткое действие после when (fell — от fall).",
+                clue: "Улика №3: Похититель бежал в сторону школьного парка."
+            },
+            {
+                witness: "Учительница физкультуры (Ms. Green)",
+                witnessEmoji: "🏃‍♀️",
+                parts: ["When I ", " into the gym, the thief ", " the Golden Trophy into a huge black backpack!"],
+                p1: { options: ["ran", "was running", "runned"], correct: "ran" },
+                p2: { options: ["put", "was putting", "were putting"], correct: "was putting" },
+                explanation: "Короткое действие после when (ran — от run) застало другое действие в процессе (was putting).",
+                clue: "Улика №4: Вор спрятал кубок в огромный чёрный рюкзак (black backpack)."
+            },
+            {
+                witness: "Продавец в киоске (Mr. Lee)",
+                witnessEmoji: "🏪",
+                parts: ["It ", " heavily, so the suspect ", " a blue bike away very fast."],
+                p1: { options: ["rained", "was raining", "were raining"], correct: "was raining" },
+                p2: { options: ["rode", "was riding", "rided"], correct: "rode" },
+                explanation: "Погода как фон событий — Past Continuous (was raining), а конкретный факт побега — Past Simple (rode — от ride).",
+                clue: "Улика №5: Похититель уехал на синем велосипеде (blue bike)."
+            },
+            {
+                witness: "Полицейский инспектор (Officer Clark)",
+                witnessEmoji: "🚔",
+                parts: ["What ", " at 7 pm when the school alarm ", "?"],
+                p1: { options: ["did you do", "were you doing", "was you doing"], correct: "were you doing" },
+                p2: { options: ["rang", "was ringing", "ringed"], correct: "rang" },
+                explanation: "Вопрос о процессе в конкретный момент (at 7 pm) — Were you doing; внезапный звонок сигнализации — rang.",
+                clue: "Улика №6: В 19:00 сработала сигнализация, и вор уронил жёлтый шарф!"
+            }
+        ];
+
+        // ЭТАП 2: 3 раунда "Перекрёстный допрос: Поймай ложь"
+        // Игрок 1: Выбирает правильный вопрос. Игрок 2: Исправляет грамматическую ошибку в алиби.
+        const STAGE2_ROUNDS = [
+            {
+                title: "Допрос №1: Проверка алиби в парке",
+                p1Prompt: "Выбери правильный вопрос для Подозреваемого А (про 19:00):",
+                p1Options: [
+                    "What were you doing in the park at 7 pm?",
+                    "What did you doing in the park at 7 pm?",
+                    "What was you doing in the park at 7 pm?"
+                ],
+                p1Correct: "What were you doing in the park at 7 pm?",
+                p2Alibi: "«I was walking my dog when my phone <span class='underline decoration-rose-500 decoration-2 font-black text-rose-700'>was ringing</span>.»",
+                p2Prompt: "Найди и исправь ошибку в алиби Подозреваемого Б:",
+                p2Options: [
+                    "Заменить «was ringing» на «rang»",
+                    "Заменить «was walking» на «walked»",
+                    "Ошибки нет, всё правильно"
+                ],
+                p2Correct: "Заменить «was ringing» на «rang»",
+                explanation: "С «you» всегда используется «were» (What were you doing?). Внезапный звонок телефона после when — Past Simple (rang).",
+                clue: "Допрос №1: Настоящий вор НЕ гулял с собакой в 19:00."
+            },
+            {
+                title: "Допрос №2: Проверка алиби в кафе",
+                p1Prompt: "Спроси Подозреваемого А, видел ли он кого-то возле школы:",
+                p1Options: [
+                    "Did you saw anyone near the school?",
+                    "Did you see anyone near the school?",
+                    "Were you seeing anyone near the school?"
+                ],
+                p1Correct: "Did you see anyone near the school?",
+                p2Alibi: "«While we <span class='underline decoration-rose-500 decoration-2 font-black text-rose-700'>ate</span> pizza, we heard the school alarm.»",
+                p2Prompt: "Исправь ошибку в алиби Подозреваемого Б:",
+                p2Options: [
+                    "Заменить «ate» на «were eating»",
+                    "Заменить «heard» на «was hearing»",
+                    "Заменить «While» на «Did»"
+                ],
+                p2Correct: "Заменить «ate» на «were eating»",
+                explanation: "После Did глагол всегда в первой форме (Did you see?). После While для длительного процесса нужен Past Continuous (were eating).",
+                clue: "Допрос №2: Камеры у кафе показали, что вор в 19:00 был НЕ в кафе."
+            },
+            {
+                title: "Допрос №3: Финальная проверка",
+                p1Prompt: "Спроси Подозреваемого А про одежду вчера вечером:",
+                p1Options: [
+                    "Was you wearing a red jacket yesterday?",
+                    "Did you wearing a red jacket yesterday?",
+                    "Were you wearing a red jacket yesterday?"
+                ],
+                p1Correct: "Were you wearing a red jacket yesterday?",
+                p2Alibi: "«I <span class='underline decoration-rose-500 decoration-2 font-black text-rose-700'>didn't heard</span> the alarm because I was listening to music.»",
+                p2Prompt: "Исправь ошибку в алиби Подозреваемого Б:",
+                p2Options: [
+                    "Заменить «didn't heard» на «didn't hear»",
+                    "Заменить «was listening» на «listened»",
+                    "Заменить «didn't heard» на «wasn't hearing»"
+                ],
+                p2Correct: "Заменить «didn't heard» на «didn't hear»",
+                explanation: "В вопросе с «you» ставим Were (Were you wearing?). После didn't глагол всегда в начальной форме (didn't hear).",
+                clue: "Допрос №3: Один из подозреваемых перепутал цвет своего велосипеда!"
+            }
+        ];
+
+        // ЭТАП 3: 3 подозреваемых для финальной дедукции
+        const SUSPECTS = [
+            {
+                id: "max",
+                name: "Хитрый Макс (Sly Max)",
+                emoji: "🕶️",
+                desc: "At 7 pm, Max <strong>was wearing a red jacket</strong> and <strong>was carrying a huge black backpack</strong>. Witnesses saw him when he <strong>rode a blue bike</strong> near the park. He also lost his yellow scarf!",
+                isGuilty: true
+            },
+            {
+                id: "bella",
+                name: "Быстрая Белла (Fast Bella)",
+                emoji: "🎧",
+                desc: "At 7 pm, Bella <strong>was wearing a green coat</strong> and <strong>was walking her dog</strong> in the park. When it started to rain, she <strong>took</strong> a bus home.",
+                isGuilty: false
+            },
+            {
+                id: "leo",
+                name: "Ловкий Лео (Lucky Leo)",
+                emoji: "🧢",
+                desc: "At 7 pm, Leo <strong>was eating pizza</strong> in a café with his friends. He <strong>was wearing a red jacket</strong>, but he <strong>didn't have</strong> a backpack or a bike.",
+                isGuilty: false
+            }
+        ];
+
+        /* ==========================================================================
+           3. СОСТОЯНИЕ ИГРЫ
+           ========================================================================== */
+        let state = {
+            screen: 'start', // 'start' | 'stage1' | 'stage2' | 'stage3' | 'end'
+            p1Name: 'Детектив 1',
+            p2Name: 'Детектив 2',
+            p1Avatar: '🕵️‍♂️',
+            p2Avatar: '🕵️‍♀️',
+            score: 0,
+            lives: 5,
+            clues: [],
+            mistakes: [],
+            roundIndex: 0,
+            // Выбор и блокировка в текущем раунде
+            p1Choice: null,
+            p2Choice: null,
+            p1Locked: false,
+            p2Locked: false,
+            roundResolved: false,
+            // Для этапа 3
+            p1Vote: null,
+            p2Vote: null,
+            stage3Feedback: null
+        };
+
+        /* ==========================================================================
+           4. УПРАВЛЕНИЕ HUD И МОДАЛКАМИ
+           ========================================================================== */
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-clues-count').textContent = state.clues.length;
+
+            const livesEl = document.getElementById('hud-lives');
+            let livesHTML = '';
+            for (let i = 0; i < 5; i++) {
+                livesHTML += `<span class="${i < state.lives ? '' : 'opacity-20 grayscale'} transition-all duration-300">🏅</span>`;
+            }
+            livesEl.innerHTML = livesHTML;
+
+            const badge = document.getElementById('hud-stage-badge');
+            const labels = {
+                start: 'Gateway A2 • Кооператив',
+                stage1: 'Этап 1/3 • Сбор улик',
+                stage2: 'Этап 2/3 • Перекрёстный допрос',
+                stage3: 'Этап 3/3 • Финальная дедукция',
+                end: 'Дело закрыто!'
+            };
+            badge.textContent = labels[state.screen] || 'Gateway A2';
+        }
+
+        function openRulesModal() {
+            SoundFX.click();
+            const m = document.getElementById('rules-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function openCluesModal() {
+            SoundFX.click();
+            const list = document.getElementById('clues-modal-list');
+            if (state.clues.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-500 font-bold">Пока улик нет. Проходите раунды, чтобы заполнить блокнот!</div>`;
+            } else {
+                list.innerHTML = state.clues.map((c, idx) => `
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-sm font-bold text-slate-800 flex items-start gap-2.5">
+                        <span class="text-amber-600 font-black">#${idx + 1}</span>
+                        <span>${c}</span>
+                    </div>
+                `).join('');
+            }
+            const m = document.getElementById('clues-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function openMenuConfirm() {
+            SoundFX.click();
+            if (state.screen === 'start' || state.screen === 'end') {
+                resetToStart();
+                return;
+            }
+            const m = document.getElementById('confirm-menu-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            SoundFX.click();
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmGoHome() {
+            closeModal('confirm-menu-modal');
+            resetToStart();
+        }
+
+        function resetToStart() {
+            clearConfetti();
+            state.screen = 'start';
+            state.score = 0;
+            state.lives = 5;
+            state.clues = [];
+            state.mistakes = [];
+            state.roundIndex = 0;
+            resetRoundInputs();
+            render();
+        }
+
+        function resetRoundInputs() {
+            state.p1Choice = null;
+            state.p2Choice = null;
+            state.p1Locked = false;
+            state.p2Locked = false;
+            state.roundResolved = false;
+            state.p1Vote = null;
+            state.p2Vote = null;
+            state.stage3Feedback = null;
+        }
+
+        /* ==========================================================================
+           5. ЛОГИКА СТАРТА И ЭТАПОВ
+           ========================================================================== */
+        function selectAvatar(player, emoji) {
+            SoundFX.click();
+            if (player === 1) state.p1Avatar = emoji;
+            else state.p2Avatar = emoji;
+            render();
+        }
+
+        function startInvestigation() {
+            SoundFX.lock();
+            const n1 = document.getElementById('input-p1-name')?.value.trim();
+            const n2 = document.getElementById('input-p2-name')?.value.trim();
+            state.p1Name = n1 || 'Детектив 1';
+            state.p2Name = n2 || 'Детектив 2';
+
+            state.score = 0;
+            state.lives = 5;
+            state.clues = [];
+            state.mistakes = [];
+            state.screen = 'stage1';
+            state.roundIndex = 0;
+            resetRoundInputs();
+            render();
+        }
+
+        // Выбор варианта игроком (Этап 1 и Этап 2)
+        function selectOption(player, value) {
+            if (state.roundResolved) return;
+            if (player === 1 && state.p1Locked) return;
+            if (player === 2 && state.p2Locked) return;
+
+            SoundFX.click();
+            if (player === 1) state.p1Choice = value;
+            else state.p2Choice = value;
+            render();
+        }
+
+        // Блокировка ответа ("Готово")
+        function toggleLock(player) {
+            if (state.roundResolved) return;
+            if (player === 1) {
+                if (!state.p1Choice) return;
+                state.p1Locked = !state.p1Locked;
+            } else {
+                if (!state.p2Choice) return;
+                state.p2Locked = !state.p2Locked;
+            }
+            SoundFX.lock();
+
+            if (state.p1Locked && state.p2Locked) {
+                evaluateCurrentRound();
+            } else {
+                render();
+            }
+        }
+
+        function evaluateCurrentRound() {
+            state.roundResolved = true;
+
+            if (state.screen === 'stage1') {
+                const r = STAGE1_ROUNDS[state.roundIndex];
+                const p1Ok = state.p1Choice === r.p1.correct;
+                const p2Ok = state.p2Choice === r.p2.correct;
+
+                if (p1Ok && p2Ok) {
+                    state.score += 100;
+                    state.clues.push(r.clue);
+                    SoundFX.correct();
+                } else {
+                    if (state.lives > 0) state.lives--;
+                    SoundFX.wrong();
+                    state.mistakes.push({
+                        stage: 'Этап 1: Показания свидетелей',
+                        sentence: `${r.parts[0]}<b>${r.p1.correct}</b>${r.parts[1]}<b>${r.p2.correct}</b>${r.parts[2]}`,
+                        explanation: r.explanation
+                    });
+                }
+            } else if (state.screen === 'stage2') {
+                const r = STAGE2_ROUNDS[state.roundIndex];
+                const p1Ok = state.p1Choice === r.p1Correct;
+                const p2Ok = state.p2Choice === r.p2Correct;
+
+                if (p1Ok && p2Ok) {
+                    state.score += 120;
+                    state.clues.push(r.clue);
+                    SoundFX.correct();
+                } else {
+                    if (state.lives > 0) state.lives--;
+                    SoundFX.wrong();
+                    state.mistakes.push({
+                        stage: 'Этап 2: Перекрёстный допрос',
+                        sentence: `Вопрос: <b>${r.p1Correct}</b> | Исправление: <b>${r.p2Correct}</b>`,
+                        explanation: r.explanation
+                    });
+                }
+            }
+            render();
+        }
+
+        function nextStep() {
+            SoundFX.click();
+            if (state.screen === 'stage1') {
+                if (state.roundIndex < STAGE1_ROUNDS.length - 1) {
+                    state.roundIndex++;
+                    resetRoundInputs();
+                } else {
+                    state.screen = 'stage2';
+                    state.roundIndex = 0;
+                    resetRoundInputs();
+                }
+            } else if (state.screen === 'stage2') {
+                if (state.roundIndex < STAGE2_ROUNDS.length - 1) {
+                    state.roundIndex++;
+                    resetRoundInputs();
+                } else {
+                    state.screen = 'stage3';
+                    resetRoundInputs();
+                }
+            }
+            render();
+        }
+
+        // Этап 3: Голосование за подозреваемого
+        function voteSuspect(player, suspectId) {
+            SoundFX.click();
+            if (player === 1) state.p1Vote = suspectId;
+            else state.p2Vote = suspectId;
+            state.stage3Feedback = null;
+            render();
+        }
+
+        function confirmAccusation() {
+            if (!state.p1Vote || !state.p2Vote) return;
+
+            if (state.p1Vote !== state.p2Vote) {
+                SoundFX.wrong();
+                state.stage3Feedback = {
+                    type: 'disagree',
+                    text: 'Детективы, вы выбрали разных подозреваемых! Обсудите улики вместе и проголосуйте за одного.'
+                };
+                render();
+                return;
+            }
+
+            const chosen = SUSPECTS.find(s => s.id === state.p1Vote);
+            if (chosen && chosen.isGuilty) {
+                state.score += 200;
+                state.screen = 'end';
+                SoundFX.victory();
+                render();
+                launchConfetti();
+            } else {
+                if (state.lives > 0) state.lives--;
+                SoundFX.wrong();
+                state.stage3Feedback = {
+                    type: 'wrong',
+                    text: `Неверно! У ${chosen.name} не совпадают все улики (проверьте куртку, рюкзак и велосипед). Попробуйте ещё раз!`
+                };
+                render();
+            }
+        }
+
+        /* ==========================================================================
+           6. КОНФЕТТИ
+           ========================================================================== */
+        function launchConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            const colors = ['#f59e0b', '#38bdf8', '#10b981', '#ec4899', '#a855f7', '#facc15'];
+            for (let i = 0; i < 65; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.width = (7 + Math.random() * 8) + 'px';
+                p.style.height = (7 + Math.random() * 10) + 'px';
+                p.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
+                p.style.animationDelay = (Math.random() * 0.7) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        function clearConfetti() {
+            document.getElementById('confetti-container').innerHTML = '';
+        }
+
+        /* ==========================================================================
+           7. РЕНДЕРИНГ ЭКРАНОВ
+           ========================================================================== */
+        function renderStart() {
+            const renderAvatarPicker = (player, selected) => AVATARS.map(av => `
+                <button type="button" onclick="selectAvatar(${player}, '${av}')" class="w-11 h-11 rounded-xl text-2xl flex items-center justify-center border-2 transition ${selected === av ? (player === 1 ? 'bg-sky-500/30 border-sky-400 scale-110 shadow' : 'bg-amber-500/30 border-amber-400 scale-110 shadow') : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                    ${av}
+                </button>
+            `).join('');
+
+            return `
+                <div class="w-full max-w-4xl mx-auto animate-pop">
+                    <!-- Заголовок и брифинг -->
+                    <div class="dossier-card rounded-3xl p-5 sm:p-7 mb-5 text-center relative overflow-hidden">
+                        <div class="inline-block bg-rose-600 text-white font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-2 shadow">
+                            Секретное дело • Gateway A2
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            🏆 Дело о Золотом кубке
+                        </h1>
+                        <p class="text-slate-700 font-bold text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+                            Вчера между <strong>18:00 и 20:00</strong> из школы пропал Золотой кубок по футболу!
+                            Объедините усилия, проверьте показания свидетелей (<strong>Past Simple & Past Continuous</strong>), разоблачите ложные алиби и поймайте вора!
+                        </p>
+                    </div>
+
+                    <!-- Карточки настройки игроков -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Игрок 1 -->
+                        <div class="bg-slate-900/90 border-2 border-sky-500/60 rounded-3xl p-5 shadow-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-3 h-3 rounded-full bg-sky-400"></span>
+                                <h2 class="font-black text-sky-400 text-lg">Игрок 1 (Левая панель)</h2>
+                            </div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Имя детектива</label>
+                            <input id="input-p1-name" type="text" maxlength="16" value="${state.p1Name}" class="w-full bg-slate-800 border border-slate-600 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-white font-bold outline-none mb-4">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Выбери аватар</label>
+                            <div class="flex flex-wrap gap-2">
+                                ${renderAvatarPicker(1, state.p1Avatar)}
+                            </div>
+                        </div>
+
+                        <!-- Игрок 2 -->
+                        <div class="bg-slate-900/90 border-2 border-amber-500/60 rounded-3xl p-5 shadow-xl">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <h2 class="font-black text-amber-400 text-lg">Игрок 2 (Правая панель)</h2>
+                            </div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Имя детектива</label>
+                            <input id="input-p2-name" type="text" maxlength="16" value="${state.p2Name}" class="w-full bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-white font-bold outline-none mb-4">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Выбери аватар</label>
+                            <div class="flex flex-wrap gap-2">
+                                ${renderAvatarPicker(2, state.p2Avatar)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка старта -->
+                    <div class="text-center">
+                        <button onclick="startInvestigation()" class="btn-3d animate-pulse-gold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xl sm:text-2xl px-10 py-4 rounded-2xl border-b-4 border-amber-700 shadow-2xl">
+                            Начать расследование! 🔎
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStage1() {
+            const r = STAGE1_ROUNDS[state.roundIndex];
+            const total = STAGE1_ROUNDS.length;
+
+            // Классы и текст для пропусков A и B
+            let blankAClass = 'blank-a';
+            let blankBClass = 'blank-b';
+            let blankAText = state.p1Choice || '[ A ]';
+            let blankBText = state.p2Choice || '[ B ]';
+
+            if (state.roundResolved) {
+                const p1Ok = state.p1Choice === r.p1.correct;
+                const p2Ok = state.p2Choice === r.p2.correct;
+                blankAClass += p1Ok ? ' correct' : ' wrong';
+                blankBClass += p2Ok ? ' correct' : ' wrong';
+            } else {
+                if (state.p1Locked) blankAClass += ' locked';
+                if (state.p2Locked) blankBClass += ' locked';
+            }
+
+            const renderOptions = (player, options, choice, locked, correctVal) => options.map(opt => {
+                let cls = 'bg-slate-800 border-slate-600 text-slate-100 hover:border-slate-400';
+                if (state.roundResolved) {
+                    if (opt === correctVal) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-200';
+                    else if (opt === choice && opt !== correctVal) cls = 'bg-rose-600/30 border-rose-400 text-rose-200';
+                    else cls = 'bg-slate-800/50 border-slate-700 text-slate-500';
+                } else if (choice === opt) {
+                    cls = player === 1
+                        ? 'bg-sky-600 border-sky-300 text-white shadow-lg'
+                        : 'bg-amber-500 border-amber-200 text-slate-950 shadow-lg';
+                }
+                return `
+                    <button onclick="selectOption(${player}, '${opt.replace(/'/g, "\\'")}')" ${locked || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full text-left px-4 py-3 rounded-xl border-2 font-extrabold text-base sm:text-lg transition ${cls} ${locked && !state.roundResolved ? 'opacity-75 cursor-not-allowed' : ''}">
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            // Блок обратной связи после проверки
+            let feedbackHTML = '';
+            if (state.roundResolved) {
+                const p1Ok = state.p1Choice === r.p1.correct;
+                const p2Ok = state.p2Choice === r.p2.correct;
+                const bothOk = p1Ok && p2Ok;
+                feedbackHTML = `
+                    <div class="animate-pop mt-5 rounded-2xl p-4 sm:p-5 border-2 ${bothOk ? 'bg-emerald-950/80 border-emerald-500' : 'bg-rose-950/80 border-rose-500'} flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <div class="text-lg sm:text-xl font-black ${bothOk ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${bothOk ? '🎉 Отличная командная работа! +100 ★' : '⚠️ Ошибка в показаниях! (-1 🏅)'}
+                            </div>
+                            ${bothOk
+                                ? `<div class="text-amber-300 font-extrabold text-sm sm:text-base mt-1">🗂️ Открыта улика: ${r.clue}</div>`
+                                : `<div class="text-white font-bold text-sm sm:text-base mt-1">Правильно: <span class="text-emerald-300">${r.parts[0]}<u>${r.p1.correct}</u>${r.parts[1]}<u>${r.p2.correct}</u>${r.parts[2]}</span></div>`
+                            }
+                            <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1">💡 ${r.explanation}</p>
+                        </div>
+                        <button onclick="nextStep()" class="btn-3d shrink-0 w-full sm:w-auto bg-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-xl border-b-4 border-amber-600 text-base sm:text-lg">
+                            ${state.roundIndex < total - 1 ? 'Следующий свидетель ➔' : 'К перекрёстному допросу ➔'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full animate-pop">
+                    <!-- Прогресс этапа -->
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-400 mb-2">
+                        <span>ЭТАП 1: ПОКАЗАНИЯ СВИДЕТЕЛЕЙ</span>
+                        <span>Раунд ${state.roundIndex + 1} из ${total}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-300" style="width: ${((state.roundIndex + (state.roundResolved ? 1 : 0)) / total) * 100}%"></div>
+                    </div>
+
+                    <!-- Карточка показания свидетеля -->
+                    <div class="dossier-card rounded-3xl p-5 sm:p-7 mb-5 ${state.roundResolved && (state.p1Choice !== r.p1.correct || state.p2Choice !== r.p2.correct) ? 'animate-shake' : ''}">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="text-3xl">${r.witnessEmoji}</span>
+                            <div>
+                                <div class="text-xs font-black uppercase tracking-wider text-slate-500">Свидетель</div>
+                                <div class="font-black text-slate-900 text-base sm:text-lg">${r.witness}</div>
+                            </div>
+                        </div>
+                        <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+                            «${r.parts[0]}<span class="${blankAClass}">${blankAText}</span>${r.parts[1]}<span class="${blankBClass}">${blankBText}</span>${r.parts[2]}»
+                        </p>
+                    </div>
+
+                    <!-- Две кооперативные панели игроков -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Панель Игрока 1 -->
+                        <div class="bg-slate-900/90 border-2 ${state.p1Locked ? 'border-sky-400' : 'border-sky-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">${state.p1Avatar}</span>
+                                        <span class="font-black text-sky-400 text-base sm:text-lg">${state.p1Name}</span>
+                                    </div>
+                                    <span class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-lg text-xs font-black">Пропуск [A]</span>
+                                </div>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOptions(1, r.p1.options, state.p1Choice, state.p1Locked, r.p1.correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(1)" ${!state.p1Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p1Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-sky-500 text-slate-950 border-sky-700'} ${!state.p1Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p1Locked ? '✓ Готово! (Ждём напарника...)' : 'Готово (Зафиксировать [A])'}
+                            </button>
+                        </div>
+
+                        <!-- Панель Игрока 2 -->
+                        <div class="bg-slate-900/90 border-2 ${state.p2Locked ? 'border-amber-400' : 'border-amber-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">${state.p2Avatar}</span>
+                                        <span class="font-black text-amber-400 text-base sm:text-lg">${state.p2Name}</span>
+                                    </div>
+                                    <span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-lg text-xs font-black">Пропуск [B]</span>
+                                </div>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOptions(2, r.p2.options, state.p2Choice, state.p2Locked, r.p2.correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(2)" ${!state.p2Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p2Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-amber-400 text-slate-950 border-amber-600'} ${!state.p2Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p2Locked ? '✓ Готово! (Ждём напарника...)' : 'Готово (Зафиксировать [B])'}
+                            </button>
+                        </div>
+                    </div>
+
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        function renderStage2() {
+            const r = STAGE2_ROUNDS[state.roundIndex];
+            const total = STAGE2_ROUNDS.length;
+
+            const renderOptions = (player, options, choice, locked, correctVal) => options.map(opt => {
+                let cls = 'bg-slate-800 border-slate-600 text-slate-100 hover:border-slate-400';
+                if (state.roundResolved) {
+                    if (opt === correctVal) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-200';
+                    else if (opt === choice && opt !== correctVal) cls = 'bg-rose-600/30 border-rose-400 text-rose-200';
+                    else cls = 'bg-slate-800/50 border-slate-700 text-slate-500';
+                } else if (choice === opt) {
+                    cls = player === 1
+                        ? 'bg-sky-600 border-sky-300 text-white shadow-lg'
+                        : 'bg-amber-500 border-amber-200 text-slate-950 shadow-lg';
+                }
+                return `
+                    <button onclick="selectOption(${player}, '${opt.replace(/'/g, "\\'")}')" ${locked || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full text-left px-3.5 py-2.5 rounded-xl border-2 font-bold text-sm sm:text-base transition ${cls} ${locked && !state.roundResolved ? 'opacity-75 cursor-not-allowed' : ''}">
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            let feedbackHTML = '';
+            if (state.roundResolved) {
+                const bothOk = (state.p1Choice === r.p1Correct) && (state.p2Choice === r.p2Correct);
+                feedbackHTML = `
+                    <div class="animate-pop mt-5 rounded-2xl p-4 sm:p-5 border-2 ${bothOk ? 'bg-emerald-950/80 border-emerald-500' : 'bg-rose-950/80 border-rose-500'} flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <div class="text-lg sm:text-xl font-black ${bothOk ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${bothOk ? '🎯 Алиби проверено блестяще! +120 ★' : '⚠️ Подозреваемый вас запутал! (-1 🏅)'}
+                            </div>
+                            ${bothOk ? `<div class="text-amber-300 font-extrabold text-sm sm:text-base mt-1">🗂️ ${r.clue}</div>` : ''}
+                            <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1">💡 ${r.explanation}</p>
+                        </div>
+                        <button onclick="nextStep()" class="btn-3d shrink-0 w-full sm:w-auto bg-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-xl border-b-4 border-amber-600 text-base sm:text-lg">
+                            ${state.roundIndex < total - 1 ? 'Следующий допрос ➔' : 'К финалу: Кто вор? ➔'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full animate-pop">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-400 mb-2">
+                        <span>ЭТАП 2: ПЕРЕКРЁСТНЫЙ ДОПРОС</span>
+                        <span>Раунд ${state.roundIndex + 1} из ${total}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+                        <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: ${((state.roundIndex + (state.roundResolved ? 1 : 0)) / total) * 100}%"></div>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl sm:text-2xl font-black text-amber-400">${r.title}</h2>
+                        <p class="text-slate-400 text-xs sm:text-sm font-bold">Игрок 1 задаёт правильный вопрос, Игрок 2 ловит ошибку в алиби!</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Игрок 1: Вопрос -->
+                        <div class="bg-slate-900/90 border-2 ${state.p1Locked ? 'border-sky-400' : 'border-sky-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">${state.p1Avatar}</span>
+                                    <span class="font-black text-sky-400">${state.p1Name} — Вопрос допроса</span>
+                                </div>
+                                <p class="text-slate-300 text-sm font-bold mb-3">${r.p1Prompt}</p>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOptions(1, r.p1Options, state.p1Choice, state.p1Locked, r.p1Correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(1)" ${!state.p1Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p1Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-sky-500 text-slate-950 border-sky-700'} ${!state.p1Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p1Locked ? '✓ Готово!' : 'Задать вопрос'}
+                            </button>
+                        </div>
+
+                        <!-- Игрок 2: Ошибка в алиби -->
+                        <div class="bg-slate-900/90 border-2 ${state.p2Locked ? 'border-amber-400' : 'border-amber-500/40'} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">${state.p2Avatar}</span>
+                                    <span class="font-black text-amber-400">${state.p2Name} — Поймай ошибку</span>
+                                </div>
+                                <div class="dossier-card rounded-xl p-3 text-sm sm:text-base font-bold mb-3">
+                                    ${r.p2Alibi}
+                                </div>
+                                <p class="text-slate-300 text-sm font-bold mb-2">${r.p2Prompt}</p>
+                                <div class="space-y-2.5 mb-4">
+                                    ${renderOptions(2, r.p2Options, state.p2Choice, state.p2Locked, r.p2Correct)}
+                                </div>
+                            </div>
+                            <button onclick="toggleLock(2)" ${!state.p2Choice || state.roundResolved ? 'disabled' : ''} class="btn-3d w-full py-3 rounded-xl font-black text-base border-b-4 transition ${state.p2Locked ? 'bg-emerald-500 text-slate-950 border-emerald-700' : 'bg-amber-400 text-slate-950 border-amber-600'} ${!state.p2Choice || state.roundResolved ? 'opacity-40 cursor-not-allowed' : ''}">
+                                ${state.p2Locked ? '✓ Готово!' : 'Разоблачить ошибку'}
+                            </button>
+                        </div>
+                    </div>
+
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        function renderStage3() {
+            // Если игроки собрали мало улик, показываем базовую сводку из дела, чтобы финал всегда можно было решить
+            const cluesList = state.clues.length > 0
+                ? state.clues
+                : ["Сводка полиции: вор был в красной куртке, с чёрным рюкзаком и уехал на синем велосипеде."];
+
+            const renderSuspectCards = SUSPECTS.map(s => `
+                <div class="dossier-card rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="text-3xl">${s.emoji}</span>
+                            <h3 class="font-black text-slate-900 text-base sm:text-lg">${s.name}</h3>
+                        </div>
+                        <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">${s.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            const renderVoteButtons = (player, currentVote) => SUSPECTS.map(s => `
+                <button onclick="voteSuspect(${player}, '${s.id}')" class="btn-3d w-full py-2.5 px-3 rounded-xl border-2 font-extrabold text-sm flex items-center gap-2 transition ${currentVote === s.id ? (player === 1 ? 'bg-sky-500 text-slate-950 border-sky-200' : 'bg-amber-400 text-slate-950 border-amber-200') : 'bg-slate-800 text-slate-200 border-slate-600 hover:border-slate-400'}">
+                    <span>${s.emoji}</span>
+                    <span>${s.name}</span>
+                </button>
+            `).join('');
+
+            return `
+                <div class="w-full animate-pop">
+                    <div class="text-center mb-4">
+                        <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/40 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-1">
+                            Этап 3 • Финальная дедукция
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">Кто украл Золотой кубок? 🏆</h2>
+                        <p class="text-slate-400 text-sm font-bold">Изучите улики и проголосуйте за одного и того же подозреваемого!</p>
+                    </div>
+
+                    <!-- Сводка улик -->
+                    <div class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 mb-5">
+                        <div class="font-black text-amber-400 text-sm uppercase mb-2">🗂️ Ваши улики (${state.clues.length}):</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${cluesList.map(c => `<span class="bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-bold px-2.5 py-1 rounded-lg">${c}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 3 подозреваемых -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
+                        ${renderSuspectCards}
+                    </div>
+
+                    <!-- Голосование двух игроков -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div class="bg-slate-900/90 border-2 border-sky-500/50 rounded-2xl p-4">
+                            <div class="font-black text-sky-400 text-sm mb-2.5">${state.p1Avatar} Голос: ${state.p1Name}</div>
+                            <div class="space-y-2">${renderVoteButtons(1, state.p1Vote)}</div>
+                        </div>
+                        <div class="bg-slate-900/90 border-2 border-amber-500/50 rounded-2xl p-4">
+                            <div class="font-black text-amber-400 text-sm mb-2.5">${state.p2Avatar} Голос: ${state.p2Name}</div>
+                            <div class="space-y-2">${renderVoteButtons(2, state.p2Vote)}</div>
+                        </div>
+                    </div>
+
+                    ${state.stage3Feedback ? `
+                        <div class="animate-shake mb-4 p-3.5 rounded-xl bg-rose-950/90 border-2 border-rose-500 text-rose-200 font-bold text-center text-sm sm:text-base">
+                            ⚠️ ${state.stage3Feedback.text}
+                        </div>
+                    ` : ''}
+
+                    <div class="text-center">
+                        <button onclick="confirmAccusation()" ${!state.p1Vote || !state.p2Vote ? 'disabled' : ''} class="btn-3d bg-emerald-500 text-slate-950 font-black text-lg sm:text-xl px-9 py-3.5 rounded-2xl border-b-4 border-emerald-700 shadow-xl ${!state.p1Vote || !state.p2Vote ? 'opacity-40 cursor-not-allowed' : ''}">
+                            Вынести общий вердикт! ⚖️
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEnd() {
+            let rank = 'Стажёры-детективы 🔎';
+            let rankDesc = 'Вы раскрыли дело! Ещё немного тренировки — и станете легендами!';
+            if (state.score >= 1000 && state.lives >= 4) {
+                rank = 'Легенды Скотланд-Ярда 🏆';
+                rankDesc = 'Безупречная командная работа и блестящее знание Past Simple & Past Continuous!';
+            } else if (state.score >= 700) {
+                rank = 'Опытные сыщики 🕵️‍♂️🕵️‍♀️';
+                rankDesc = 'Отличное расследование! Похититель пойман, а Золотой кубок возвращён в школу!';
+            }
+
+            let mistakesHTML = '';
+            if (state.mistakes.length > 0) {
+                mistakesHTML = `
+                    <div class="mt-6 text-left bg-slate-900/80 border border-slate-700 rounded-2xl p-4 sm:p-5">
+                        <h3 class="font-black text-amber-400 text-base sm:text-lg mb-3">📝 Разбор ошибок (${state.mistakes.length}):</h3>
+                        <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                            ${state.mistakes.map(m => `
+                                <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-sm">
+                                    <div class="text-xs font-bold text-slate-400 mb-0.5">${m.stage}</div>
+                                    <div class="text-emerald-300 font-bold">✓ ${m.sentence}</div>
+                                    <div class="text-slate-300 text-xs mt-1">💡 ${m.explanation}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                mistakesHTML = `
+                    <div class="mt-6 bg-emerald-950/70 border-2 border-emerald-500 rounded-2xl p-4 text-emerald-300 font-black text-base sm:text-lg">
+                        🎯 Ни одной грамматической ошибки за всё расследование! Идеально!
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full max-w-2xl mx-auto animate-pop text-center">
+                    <div class="bg-slate-900/95 border-2 border-amber-400/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <div class="text-6xl mb-2">🏆🎉</div>
+                        <div class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2">
+                            Дело закрыто! Хитрый Макс пойман!
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-amber-400">${rank}</h2>
+                        <p class="text-slate-300 font-bold text-sm sm:text-base mt-2">${rankDesc}</p>
+
+                        <div class="mt-5 flex flex-wrap justify-center gap-3">
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl font-black text-white">
+                                ${state.p1Avatar} ${state.p1Name} & ${state.p2Avatar} ${state.p2Name}
+                            </div>
+                            <div class="bg-amber-500/20 border border-amber-400/40 px-4 py-2 rounded-xl font-black text-amber-300">
+                                ★ Очки: ${state.score}
+                            </div>
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl font-black text-slate-200">
+                                🏅 Значки: ${state.lives}/5
+                            </div>
+                        </div>
+
+                        ${mistakesHTML}
+
+                        <button onclick="resetToStart()" class="btn-3d mt-6 w-full sm:w-auto bg-amber-400 text-slate-950 font-black text-lg px-10 py-3.5 rounded-2xl border-b-4 border-amber-600 shadow-lg">
+                            Сыграть снова 🔄
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            updateHUD();
+            const app = document.getElementById('app');
+            if (state.screen === 'start') app.innerHTML = renderStart();
+            else if (state.screen === 'stage1') app.innerHTML = renderStage1();
+            else if (state.screen === 'stage2') app.innerHTML = renderStage2();
+            else if (state.screen === 'stage3') app.innerHTML = renderStage3();
+            else if (state.screen === 'end') app.innerHTML = renderEnd();
+        }
+
+        window.onload = () => {
+            render();
+        };
+    </script>
+</body>
+</html>
